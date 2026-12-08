@@ -3,906 +3,1842 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f766e" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="ZnovuSpojení" />
-  <title>ZnovuSpojení — Ztracená a nalezená setkání</title>
-  <link
-    rel="manifest"
-    href="data:application/manifest+json,%7B%22name%22%3A%22ZnovuSpojen%C3%AD%22%2C%22short_name%22%3A%22ZnovuSpojen%C3%AD%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%230f766e%22%7D"
-  />
+  <title>ZnovuSpojení – Hledání ztracených setkání</title>
+  <!-- Načtení Tailwind CSS a písma Inter -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    // Konfigurace typografie Inter a barevných odstínů značky ZnovuSpojení
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              200: '#fecdd3',
+              500: '#f43f5e',
+              600: '#e11d48',
+              700: '#be123c',
+            },
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root {
-      --bg: #f4f7f6;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --primary-soft: #ccfbf1;
-      --border: #e2e8f0;
-      --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
-      --warn-text: #92400e;
-      --danger-bg: #fef2f2;
-      --danger-text: #991b1b;
-      --ok-bg: #ecfdf5;
-      --ok-text: #065f46;
-      --radius: 14px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 84px;
-    }
-
-    .app {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    header {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      color: var(--primary);
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-
-    .notice {
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      margin-bottom: 12px;
-    }
-
-    .status-banner {
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      margin-bottom: 12px;
+    /* Skrytí posuvníku u vodorovné lišty měst při zachování plynulého posouvání */
+    .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
-
-    .status-banner.ok {
-      display: block;
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border: 1px solid #a7f3d0;
-    }
-
-    .status-banner.err {
-      display: block;
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border: 1px solid #fecaca;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 540px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
-
-    input, select, textarea, button {
-      font: inherit;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      color: var(--text);
-      margin-bottom: 10px;
-    }
-
-    textarea {
-      min-height: 84px;
-      resize: vertical;
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      background: var(--primary);
-      color: #fff;
-    }
-
-    button:hover {
-      background: var(--primary-hover);
-    }
-
-    button.secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    button.secondary:hover {
-      background: #cbd5e1;
-    }
-
-    button.danger {
-      background: #dc2626;
-      color: #fff;
-    }
-
-    button.small {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-
-    .encounter-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: #334155;
-    }
-
-    .badge.pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge.unlocked {
-      background: #d1fae5;
-      color: #065f46;
-    }
-
-    .thread-box {
-      border-top: 1px solid var(--border);
-      margin-top: 12px;
-      padding-top: 12px;
-    }
-
-    .msg {
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-bottom: 8px;
-      font-size: 0.9rem;
-      background: #f1f5f9;
-    }
-
-    .msg.me {
-      background: var(--primary-soft);
-      margin-left: 18px;
-    }
-
-    .msg-head {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 6px;
-      z-index: 20;
-    }
-
-    .bottom-nav button {
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.78rem;
-      padding: 6px 8px;
-      flex: 1;
-      max-width: 170px;
-    }
-
-    .bottom-nav button.active {
-      background: var(--primary-soft);
-      color: var(--primary);
-    }
-
-    .screen {
-      display: none;
-    }
-
-    .screen.active {
-      display: block;
-    }
-
-    .row-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <div>
-          <h1>ZnovuSpojení</h1>
-          <p class="subtitle">Ztracená a nalezená setkání z reálného života</p>
+<body class="min-h-screen bg-slate-100 text-slate-900 antialiased selection:bg-rose-200 selection:text-rose-900">
+  <!-- Mobilní rám aplikace přizpůsobený mobilům i větším obrazovkám -->
+  <div class="mx-auto flex min-h-screen w-full max-w-md flex-col bg-white shadow-xl sm:my-6 sm:min-h-[820px] sm:rounded-[2.25rem] sm:border sm:border-slate-200/90 overflow-hidden">
+
+    <!-- Horní hlavička se značkou ZnovuSpojení a obnovením ukázkových dat -->
+    <header class="sticky top-0 z-20 border-b border-slate-100 bg-white/95 backdrop-blur px-4 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg font-bold tracking-tight text-slate-900 leading-tight truncate">ZnovuSpojení</h1>
+            <p class="text-xs text-slate-500 truncate">Hledání ztracených setkání z reálného života · anonymní vzkazy</p>
+          </div>
         </div>
-        <span class="pill" id="modeBadge">Lokální režim</span>
+
+        <button
+          id="resetDemoBtn"
+          type="button"
+          title="Obnovit výchozí ukázková data"
+          class="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-[0.98]"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>Obnovit data</span>
+        </button>
       </div>
-      <div class="row-actions" style="margin-top: 10px;">
-        <span class="badge" id="limitInfo">Limity se načítají…</span>
-      </div>
+
+      <!-- Stavová zpráva v rozhraní (náhrada za alert/confirm) -->
+      <div id="toastBanner" class="mt-2.5 hidden rounded-xl border px-3 py-2 text-xs font-medium transition-all" role="status" aria-live="polite"></div>
     </header>
 
-    <div id="statusBanner" class="status-banner"></div>
+    <!-- Hlavní oblast pro vykreslení aktuální obrazovky -->
+    <main id="appContent" class="flex-1 overflow-y-auto px-4 py-4 pb-24 space-y-4"></main>
 
-    <!-- OBRAZOVKA 1: PŘEHLED A VYHLEDÁVÁNÍ -->
-    <section id="screen-feed" class="screen active">
-      <div class="card">
-        <div class="grid-2">
-          <div>
-            <label for="filterCity">Město</label>
-            <input id="filterCity" type="text" placeholder="Např. Ostrava, Praha…" />
-          </div>
-          <div>
-            <label for="filterDate">Datum setkání</label>
-            <input id="filterDate" type="date" />
-          </div>
-        </div>
-        <label for="filterQuery">Klíčové slovo (místo, situace, popis)</label>
-        <input id="filterQuery" type="text" placeholder="Např. vlak, kavárna, červená bunda…" />
-        <div class="row-actions">
-          <button type="button" onclick="renderFeed()">Filtrovat</button>
-          <button type="button" class="secondary" onclick="resetFilters()">Zrušit filtry</button>
-        </div>
+    <!-- Spodní navigační lišta -->
+    <nav class="sticky bottom-0 z-20 border-t border-slate-200/90 bg-white/95 backdrop-blur px-2 py-2" aria-label="Hlavní navigace">
+      <div class="grid grid-cols-3 gap-1">
+        <button
+          id="navFeed"
+          type="button"
+          class="nav-btn flex flex-col items-center justify-center rounded-2xl py-2.5 px-2 text-xs font-semibold transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+          <span>Přehled</span>
+        </button>
+
+        <button
+          id="navNew"
+          type="button"
+          class="nav-btn flex flex-col items-center justify-center rounded-2xl py-2.5 px-2 text-xs font-semibold transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M8 12h8" />
+            <path d="M12 8v8" />
+          </svg>
+          <span>Nové setkání</span>
+        </button>
+
+        <button
+          id="navMine"
+          type="button"
+          class="nav-btn flex flex-col items-center justify-center rounded-2xl py-2.5 px-2 text-xs font-semibold transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <span>Moje vzkazy</span>
+        </button>
       </div>
-
-      <div id="feedList"></div>
-    </section>
-
-    <!-- OBRAZOVKA 2: NOVÝ VZKAZ -->
-    <section id="screen-create" class="screen">
-      <div class="card">
-        <h2>Nový anonymní vzkaz o setkání</h2>
-        <div class="notice">
-          Autor zůstává veřejně anonymní. Nepiš sem telefon, e-mail, přesnou adresu ani jiné citlivé údaje.
-        </div>
-        <form id="createForm" onsubmit="handleCreateEncounter(event)">
-          <div class="grid-2">
-            <div>
-              <label for="cityInput">Město *</label>
-              <input id="cityInput" type="text" required placeholder="Ostrava" />
-            </div>
-            <div>
-              <label for="locationInput">Konkrétní místo *</label>
-              <input id="locationInput" type="text" required placeholder="Nádraží Svinov, nástupiště 2" />
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label for="dateInput">Datum *</label>
-              <input id="dateInput" type="date" required />
-            </div>
-            <div>
-              <label for="windowInput">Časové okno *</label>
-              <input id="windowInput" type="text" required placeholder="17:15–17:45" />
-            </div>
-          </div>
-          <label for="personInput">Popis osoby *</label>
-          <input id="personInput" type="text" required placeholder="Žena okolo 30 let, tmavý kabát, batoh" />
-
-          <label for="situationInput">Situace *</label>
-          <input id="situationInput" type="text" required placeholder="Společné čekání na zpožděný spoj" />
-
-          <label for="messageInput">Vzkaz *</label>
-          <textarea id="messageInput" required placeholder="Usmáli jsme se na sebe při hlášení o zpoždění, nestihl jsem se zeptat…"></textarea>
-
-          <button type="submit">Zveřejnit anonymně</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- OBRAZOVKA 3: KONVERZACE -->
-    <section id="screen-threads" class="screen">
-      <div class="card">
-        <h2>Moje konverzace</h2>
-        <p class="subtitle">
-          Úvodní odpověď má limit 300 znaků. Vlákno se odemkne (<strong>unlocked</strong>) až poté, co odpoví autor vzkazu.
-        </p>
-      </div>
-      <div id="threadsList"></div>
-    </section>
-
-    <!-- OBRAZOVKA 4: MOJE VZKAZY & NASTAVENÍ -->
-    <section id="screen-profile" class="screen">
-      <div class="card">
-        <h2>Připojení k API a testovací účet</h2>
-        <label for="apiUrlInput">Základní URL API (např. https://tvoje-api.up.railway.app/api)</label>
-        <input id="apiUrlInput" type="text" placeholder="Ponech prázdné pro lokální režim" />
-
-        <label for="userIdInput">ID testovacího uživatele (hlavička x-user-id)</label>
-        <input id="userIdInput" type="text" placeholder="user-1" />
-
-        <div class="row-actions">
-          <button type="button" onclick="saveConnectionSettings()">Uložit nastavení</button>
-          <button type="button" class="secondary" onclick="switchDemoUser('user-1')">Účet 1 (Autor)</button>
-          <button type="button" class="secondary" onclick="switchDemoUser('user-2')">Účet 2 (Reagující)</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Moje vzkazy a data</h2>
-        <div id="myEncountersList"></div>
-        <div class="row-actions" style="margin-top: 12px;">
-          <button type="button" class="secondary" onclick="restoreSampleData()">Obnovit ukázková data</button>
-          <button type="button" class="danger" onclick="clearLocalData()">Smazat lokální data</button>
-        </div>
-      </div>
-    </section>
+    </nav>
   </div>
 
-  <nav class="bottom-nav">
-    <button type="button" id="nav-feed" class="active" onclick="showScreen('feed')">Vzkazy</button>
-    <button type="button" id="nav-create" onclick="showScreen('create')">Přidat vzkaz</button>
-    <button type="button" id="nav-threads" onclick="showScreen('threads')">Zprávy</button>
-    <button type="button" id="nav-profile" onclick="showScreen('profile')">Účet &amp; API</button>
-  </nav>
-
   <script>
-    const STORAGE_KEY = "znovuspojeni_state_v1";
+    // =========================================================================
+    // Pomocné funkce pro datum, formátování a bezpečné escapování HTML
+    // =========================================================================
+    function formatDateOffset(daysOffset) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() + daysOffset);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate) return '';
+      const today = formatDateOffset(0);
+      const yesterday = formatDateOffset(-1);
+      const parts = isoDate.split('-');
+      const formatted = parts.length === 3 ? `${Number(parts[2])}.${Number(parts[1])}.${parts[0]}` : isoDate;
+
+      if (isoDate === today) return `Dnes (${formatted})`;
+      if (isoDate === yesterday) return `Včera (${formatted})`;
+      return formatted;
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = String(text);
+      return div.innerHTML;
+    }
+
+    // Limity pro denní aktivitu a délky zpráv
     const LIMITS = {
-      dailyPosts: 5,
-      dailyInitialReplies: 5,
-      dailyUnlockedMessages: 80,
-      maxInitialReplyLen: 300
+      MAX_INITIAL_REPLIES_PER_DAY: 5,
+      MAX_NEW_ENCOUNTERS_PER_DAY: 4,
+      MAX_CONVERSATION_MSGS_PER_DAY: 60,
+      INITIAL_REPLY_MAX_CHARS: 300,
+      UNLOCKED_MSG_MAX_CHARS: 1000,
     };
 
-    const SAMPLE_STATE = {
-      apiBaseUrl: "",
-      currentUserId: "user-1",
-      usageByDate: {},
-      encounters: [
-        {
-          id: "enc-1",
-          author_id: "user-1",
-          city: "Ostrava",
-          location_label: "Kavárna u Karoliny",
-          encounter_date: "2026-12-07",
-          time_window: "16:00–16:30",
-          person_description: "Muž se zelenou čepicí a knihou",
-          situation_note: "Poslední volné místo u okna",
-          message: "Půjčil jsi mi nabíječku, nestihli jsme si říct jména.",
-          status: "active",
-          created_at: "2026-12-07T16:35:00Z"
+    const STORAGE_KEY = 'znovuspojeni_prototype_v4';
+
+    // =========================================================================
+    // Výchozí ukázková data pro okamžité testování
+    // =========================================================================
+    function createInitialState() {
+      const todayIso = formatDateOffset(0);
+      return {
+        currentScreen: 'feed', // 'feed' | 'new' | 'detail' | 'mine'
+        selectedEncounterId: null,
+        filters: {
+          city: 'ALL', // 'ALL' | 'Ostrava' | 'Praha' | 'Brno' | 'CUSTOM'
+          customCity: '',
+          period: 'ALL', // 'ALL' | 'TODAY' | 'YESTERDAY' | '7DAYS'
+          search: '',
         },
-        {
-          id: "enc-2",
-          author_id: "user-2",
-          city: "Praha",
-          location_label: "Metro Muzeum, přestup",
-          encounter_date: "2026-12-08",
-          time_window: "08:10–08:30",
-          person_description: "Dívka s látkovou taškou a sluchátky",
-          situation_note: "Společný běh na eskalátor",
-          message: "Spadl ti lístek a já ti ho podal u turniketů.",
-          status: "active",
-          created_at: "2026-12-08T08:35:00Z"
-        }
-      ],
-      threads: []
-    };
+        dailyUsage: {
+          date: todayIso,
+          newRepliesCount: 1,
+          newEncountersCount: 1,
+          conversationMsgsCount: 0,
+        },
+        myCreatedIds: ['enc_demo_1'],
+        myRepliedIds: [],
+        blockedEncounterIds: [],
+        reportedIds: {},
+        encounters: [
+          {
+            id: 'enc_demo_1',
+            city: 'Ostrava',
+            location: 'Kavárna u okna, centrum',
+            date: formatDateOffset(0),
+            timeWindow: '16:30–17:15',
+            description: 'Tmavě modrý kabát, hnědý kožený batoh, v ruce kniha v angličtině',
+            situation: 'Seděla u velkého okna a usmála se, když se nám převrhla lžička na stole vedle.',
+            message: 'Nestihl jsem se zeptat na jméno, protože mi jel spoj. Jestli to čteš, rád tě pozvu na další kávu.',
+            // Stavy vlákna: 'none' | 'pending_first_reply' | 'unlocked'
+            threadStatus: 'unlocked',
+            replies: [
+              {
+                id: 'rep_101',
+                role: 'replier',
+                authorLabel: 'Reakce z místa',
+                verificationDetail: 'Kniha měla žlutý hřbet a u stolu zvonil telefon.',
+                text: 'Ahoj, to jsem byla asi já! Fakt mi ten cinkot lžičky hned zvedl náladu.',
+                createdAt: 'před 25 min',
+              },
+              {
+                id: 'rep_101_b',
+                role: 'author',
+                authorLabel: 'Anonymní autor vzkazu',
+                verificationDetail: '',
+                text: 'Skvělé, že se ozýváš! Konverzace je teď otevřená – kdybys měla čas, můžeme se domluvit na kafe.',
+                createdAt: 'před 18 min',
+              },
+            ],
+          },
+          {
+            id: 'enc_demo_2',
+            city: 'Praha',
+            location: 'Metro C – stanice Muzeum, nástupiště směr Háje',
+            date: formatDateOffset(-1),
+            timeWindow: '08:05–08:25',
+            description: 'Zelená péřová bunda, sluchátka přes uši, látková taška s nápisem',
+            situation: 'Společně jsme běželi ke dveřím vagónu těsně před zavřením.',
+            message: 'Díky, že jsi podržel dveře, jinak bych nestihl ranní poradu. Rád bych to oplatil u drinku.',
+            threadStatus: 'none',
+            replies: [],
+          },
+          {
+            id: 'enc_demo_3',
+            city: 'Brno',
+            location: 'Moravské náměstí – zastávka tramvaje',
+            date: formatDateOffset(-1),
+            timeWindow: '19:15–19:45',
+            description: 'Černá kožená bunda, brýle s tenkými obroučkami, batoh přes jedno rameno',
+            situation: 'Chvíli jsme si povídali o tom, že tramvaj má zpoždění kvůli výluce.',
+            message: 'Byl to moc příjemný krátký rozhovor v té zimě. Ozvi se, jestli máš chuť zajít někdy na svařák.',
+            threadStatus: 'pending_first_reply',
+            replies: [
+              {
+                id: 'rep_102',
+                role: 'replier',
+                authorLabel: 'Někdo ze zastávky',
+                verificationDetail: 'Jela pak linka 6 a pršelo mrholení.',
+                text: 'Zdravím, zní to hodně povědomě – zrovna jsem čekal na šestku.',
+                createdAt: 'včera ve 21:10',
+              },
+            ],
+          },
+          {
+            id: 'enc_demo_4',
+            city: 'Ostrava',
+            location: 'Komenského sady – hlavní cesta u lávky',
+            date: formatDateOffset(-3),
+            timeWindow: '14:00–15:00',
+            description: 'Béžová mikina, sportovní boty, na vodítku malý hnědý pes',
+            situation: 'Pejsek se zamotal do vodítka a pomohli jsme si to rozmotat.',
+            message: 'Moc milé setkání na procházce. Kdybys chtěla vyrazit na kafe, budu rád.',
+            threadStatus: 'none',
+            replies: [],
+          },
+          {
+            id: 'enc_demo_5',
+            city: 'Praha',
+            location: 'Náplavka u Rašínova nábřeží',
+            date: formatDateOffset(-5),
+            timeWindow: '15:30–16:30',
+            description: 'Šedý svetr, fotoaparát přes rameno, kelímek s čajem',
+            situation: 'Chvíli jsme čekali na stejný záběr západu nad řekou.',
+            message: 'Zajímalo by mě, jak se povedly fotky – ozveš se?',
+            threadStatus: 'none',
+            replies: [],
+          },
+        ],
+      };
+    }
 
-    function todayKey() {
-      return new Date().toISOString().slice(0, 10);
+    // =========================================================================
+    // Správa stavu, denních limitů a ukládání do localStorage
+    // =========================================================================
+    let appState = loadState();
+
+    function ensureDailyUsageCurrent() {
+      const todayIso = formatDateOffset(0);
+      if (!appState.dailyUsage || appState.dailyUsage.date !== todayIso) {
+        appState.dailyUsage = {
+          date: todayIso,
+          newRepliesCount: 0,
+          newEncountersCount: 0,
+          conversationMsgsCount: 0,
+        };
+      }
+    }
+
+    function getRemainingInitialReplies() {
+      ensureDailyUsageCurrent();
+      return Math.max(0, LIMITS.MAX_INITIAL_REPLIES_PER_DAY - appState.dailyUsage.newRepliesCount);
+    }
+
+    function getRemainingNewEncounters() {
+      ensureDailyUsageCurrent();
+      return Math.max(0, LIMITS.MAX_NEW_ENCOUNTERS_PER_DAY - appState.dailyUsage.newEncountersCount);
+    }
+
+    function getRemainingConversationMsgs() {
+      ensureDailyUsageCurrent();
+      return Math.max(0, LIMITS.MAX_CONVERSATION_MSGS_PER_DAY - appState.dailyUsage.conversationMsgsCount);
+    }
+
+    // Určí aktuální stav vlákna ('none' | 'pending_first_reply' | 'unlocked')
+    function getThreadStatus(encounter) {
+      if (!encounter) return 'none';
+      const replies = Array.isArray(encounter.replies) ? encounter.replies : [];
+      const hasAuthorReply = replies.some((r) => r.role === 'author');
+      if (hasAuthorReply || encounter.threadStatus === 'unlocked') {
+        encounter.threadStatus = 'unlocked';
+        return 'unlocked';
+      }
+      if (replies.length > 0 || encounter.threadStatus === 'pending_first_reply') {
+        encounter.threadStatus = 'pending_first_reply';
+        return 'pending_first_reply';
+      }
+      return 'none';
+    }
+
+    function getThreadBadgeHtml(status) {
+      if (status === 'unlocked') {
+        return `<span class="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+          Odemčeno – oboustranná konverzace
+        </span>`;
+      }
+      if (status === 'pending_first_reply') {
+        return `<span class="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+          Čeká na odpověď autora
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+        Volné pro 1. odpověď
+      </span>`;
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(SAMPLE_STATE);
-        return { ...structuredClone(SAMPLE_STATE), ...JSON.parse(raw) };
-      } catch {
-        return structuredClone(SAMPLE_STATE);
-      }
-    }
-
-    let state = loadState();
-
-    function persistState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function showBanner(msg, type = "ok") {
-      const el = document.getElementById("statusBanner");
-      el.textContent = msg;
-      el.className = "status-banner " + type;
-    }
-
-    function getTodayUsage(userId = state.currentUserId) {
-      const day = todayKey();
-      if (!state.usageByDate[day]) state.usageByDate[day] = {};
-      if (!state.usageByDate[day][userId]) {
-        state.usageByDate[day][userId] = {
-          posts: 0,
-          initialReplies: 0,
-          unlockedMessages: 0
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.encounters)) {
+          return createInitialState();
+        }
+        const initial = createInitialState();
+        return {
+          ...initial,
+          ...parsed,
+          filters: {
+            ...initial.filters,
+            ...(parsed.filters || {}),
+          },
+          dailyUsage: {
+            ...initial.dailyUsage,
+            ...(parsed.dailyUsage || {}),
+          },
+          myCreatedIds: Array.isArray(parsed.myCreatedIds) ? parsed.myCreatedIds : [],
+          myRepliedIds: Array.isArray(parsed.myRepliedIds) ? parsed.myRepliedIds : [],
+          blockedEncounterIds: Array.isArray(parsed.blockedEncounterIds) ? parsed.blockedEncounterIds : [],
+          reportedIds: parsed.reportedIds && typeof parsed.reportedIds === 'object' ? parsed.reportedIds : {},
         };
+      } catch (err) {
+        return createInitialState();
       }
-      return state.usageByDate[day][userId];
     }
 
-    function updateHeaderBadges() {
-      const hasApi = Boolean(state.apiBaseUrl && state.apiBaseUrl.trim());
-      const badge = document.getElementById("modeBadge");
-      badge.textContent = hasApi ? "API režim" : "Lokální režim";
-
-      const u = getTodayUsage();
-      document.getElementById("limitInfo").textContent =
-        `Účet: ${state.currentUserId} · Vzkazy: ${u.posts}/${LIMITS.dailyPosts} · Úvodní odpovědi: ${u.initialReplies}/${LIMITS.dailyInitialReplies} · Zprávy: ${u.unlockedMessages}/${LIMITS.dailyUnlockedMessages}`;
-    }
-
-    async function apiRequest(path, options = {}) {
-      const base = state.apiBaseUrl.trim().replace(/\/+$/, "");
-      const cleanPath = path.startsWith("/") ? path : "/" + path;
-      const url = base.endsWith("/api") && cleanPath.startsWith("/api")
-        ? base + cleanPath.slice(4)
-        : base + cleanPath;
-
-      const res = await fetch(url, {
-        ...options,
-        headers: {
-          "Content-Type": "application/json",
-          "x-user-id": state.currentUserId,
-          ...(options.headers || {})
-        }
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || `Chyba API (${res.status})`);
+    function saveState() {
+      ensureDailyUsageCurrent();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignorujeme chybu při omezeném úložišti prohlížeče
       }
-      return data;
     }
 
-    function showScreen(name) {
-      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-      document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.remove("active"));
-      document.getElementById("screen-" + name).classList.add("active");
-      document.getElementById("nav-" + name).classList.add("active");
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const banner = document.getElementById('toastBanner');
+      if (!banner) return;
 
-      if (name === "feed") renderFeed();
-      if (name === "threads") renderThreads();
-      if (name === "profile") renderProfile();
+      const styles = {
+        success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+        info: 'border-sky-200 bg-sky-50 text-sky-800',
+        warn: 'border-amber-200 bg-amber-50 text-amber-800',
+      };
+
+      banner.className = `mt-2.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${styles[type] || styles.info}`;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3600);
     }
 
-    function resetFilters() {
-      document.getElementById("filterCity").value = "";
-      document.getElementById("filterDate").value = "";
-      document.getElementById("filterQuery").value = "";
-      renderFeed();
-    }
+    // =========================================================================
+    // Filtrování podle města, období a fulltextové vyhledávání
+    // =========================================================================
+    function getFilteredEncounters() {
+      const { city, customCity, period, search } = appState.filters;
+      const q = (search || '').trim().toLowerCase();
+      const todayStr = formatDateOffset(0);
+      const yesterdayStr = formatDateOffset(-1);
+      const sevenDaysAgoStr = formatDateOffset(-7);
 
-    async function renderFeed() {
-      updateHeaderBadges();
-      const city = document.getElementById("filterCity").value.trim().toLowerCase();
-      const dateVal = document.getElementById("filterDate").value;
-      const q = document.getElementById("filterQuery").value.trim().toLowerCase();
-
-      let items = state.encounters.filter((e) => e.status === "active");
-
-      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
-        try {
-          const params = new URLSearchParams();
-          if (city) params.set("city", city);
-          if (dateVal) params.set("dateFrom", dateVal);
-          if (q) params.set("q", q);
-          const apiData = await apiRequest(`/api/encounters?${params.toString()}`);
-          if (Array.isArray(apiData.encounters)) {
-            items = apiData.encounters;
+      return appState.encounters.filter((item) => {
+        if (city === 'CUSTOM') {
+          const c = (customCity || '').trim().toLowerCase();
+          if (c && !(item.city || '').toLowerCase().includes(c)) {
+            return false;
           }
-        } catch (err) {
-          showBanner(`API se nepodařilo načíst (${err.message}), zobrazuji lokální data.`, "err");
+        } else if (city !== 'ALL') {
+          if ((item.city || '').toLowerCase() !== city.toLowerCase()) {
+            return false;
+          }
         }
-      }
 
-      const filtered = items.filter((e) => {
-        if (city && !String(e.city || "").toLowerCase().includes(city)) return false;
-        if (dateVal && String(e.encounter_date || "").slice(0, 10) !== dateVal) return false;
-        if (q) {
-          const hay = [
-            e.city,
-            e.location_label,
-            e.person_description,
-            e.situation_note,
-            e.message
-          ]
-            .join(" ")
-            .toLowerCase();
-          if (!hay.includes(q)) return false;
+        if (period === 'TODAY' && item.date !== todayStr) {
+          return false;
         }
+        if (period === 'YESTERDAY' && item.date !== yesterdayStr) {
+          return false;
+        }
+        if (period === '7DAYS') {
+          if (!item.date || item.date < sevenDaysAgoStr || item.date > todayStr) {
+            return false;
+          }
+        }
+
+        if (q) {
+          const haystack = [
+            item.city,
+            item.location,
+            item.description,
+            item.situation,
+            item.message,
+            item.timeWindow,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+
+          if (!haystack.includes(q)) {
+            return false;
+          }
+        }
+
         return true;
       });
+    }
 
-      const container = document.getElementById("feedList");
-      if (!filtered.length) {
-        container.innerHTML = `<div class="card"><p class="subtitle">Žádné vzkazy neodpovídají filtrům.</p></div>`;
+    // =========================================================================
+    // Navigace a aktivní stav spodní navigace
+    // =========================================================================
+    function navigateTo(screen, encounterId = null) {
+      appState.currentScreen = screen;
+      if (encounterId !== null) {
+        appState.selectedEncounterId = encounterId;
+      }
+      saveState();
+      render();
+      const mainEl = document.getElementById('appContent');
+      if (mainEl) mainEl.scrollTop = 0;
+    }
+
+    function updateNavActiveState() {
+      const navMap = {
+        navFeed: appState.currentScreen === 'feed' || appState.currentScreen === 'detail',
+        navNew: appState.currentScreen === 'new',
+        navMine: appState.currentScreen === 'mine',
+      };
+
+      Object.entries(navMap).forEach(([id, isActive]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (isActive) {
+          btn.className =
+            'nav-btn flex flex-col items-center justify-center rounded-2xl py-2.5 px-2 text-xs font-semibold bg-rose-50 text-rose-700 transition';
+        } else {
+          btn.className =
+            'nav-btn flex flex-col items-center justify-center rounded-2xl py-2.5 px-2 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800 transition';
+        }
+      });
+    }
+
+    // =========================================================================
+    // Obrazovka 1: Přehled setkání (feed)
+    // =========================================================================
+    function renderFeedScreen(container) {
+      const filtered = getFilteredEncounters();
+      const { city, customCity, period, search } = appState.filters;
+      const remReplies = getRemainingInitialReplies();
+      const remEncounters = getRemainingNewEncounters();
+
+      const cityOptions = [
+        { key: 'ALL', label: 'Všechna města' },
+        { key: 'Ostrava', label: 'Ostrava' },
+        { key: 'Praha', label: 'Praha' },
+        { key: 'Brno', label: 'Brno' },
+        { key: 'CUSTOM', label: 'Vlastní filtr' },
+      ];
+
+      const periodOptions = [
+        { key: 'ALL', label: 'Vše' },
+        { key: 'TODAY', label: 'Dnes' },
+        { key: 'YESTERDAY', label: 'Včera' },
+        { key: '7DAYS', label: 'Posledních 7 dní' },
+      ];
+
+      container.innerHTML = `
+        <!-- Úvodní výzva k přidání nového setkání -->
+        <div class="rounded-2xl bg-gradient-to-br from-rose-600 to-rose-700 p-4 text-white shadow-sm">
+          <span class="inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">
+            Živé vzkazy z okolí
+          </span>
+          <h2 class="mt-1.5 text-base font-bold leading-snug">
+            Někoho jsi potkal a nestihl se spojit?
+          </h2>
+          <p class="mt-1 text-xs text-rose-100 leading-relaxed">
+            Popiš místo, čas a znaky – nebo si projdi nedávná setkání ve svém městě.
+          </p>
+          <button
+            id="openNewFromFeedBtn"
+            type="button"
+            class="mt-3.5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 shadow-xs transition hover:bg-rose-50 active:scale-[0.99]"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="M12 5v14" />
+            </svg>
+            <span>Přidat nové setkání</span>
+          </button>
+        </div>
+
+        <!-- Zbývající denní limity -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2">
+            <p class="text-[11px] font-medium text-slate-500">Úvodní odpovědi dnes</p>
+            <p class="mt-0.5 text-xs font-bold text-slate-900">
+              Zbývá ${remReplies} z ${LIMITS.MAX_INITIAL_REPLIES_PER_DAY}
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-2">
+            <p class="text-[11px] font-medium text-slate-500">Nové vzkazy dnes</p>
+            <p class="mt-0.5 text-xs font-bold text-slate-900">
+              Zbývá ${remEncounters} z ${LIMITS.MAX_NEW_ENCOUNTERS_PER_DAY}
+            </p>
+          </div>
+        </div>
+
+        <!-- Filtry podle města, období a fulltextové hledání -->
+        <section class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3.5 space-y-3">
+          <div class="relative">
+            <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              value="${escapeHtml(search)}"
+              placeholder="Hledat místo, kabát, kavárnu, vzkaz..."
+              class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+            />
+            ${
+              search
+                ? `<button id="clearSearchBtn" type="button" title="Vymazat hledání" class="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 6 6 18" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  </button>`
+                : ''
+            }
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Město</label>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              ${cityOptions
+                .map((opt) => {
+                  const active = city === opt.key;
+                  return `<button
+                    type="button"
+                    data-city-filter="${opt.key}"
+                    class="shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    }"
+                  >${escapeHtml(opt.label)}</button>`;
+                })
+                .join('')}
+            </div>
+
+            ${
+              city === 'CUSTOM'
+                ? `<div class="mt-2">
+                    <input
+                      id="customCityInput"
+                      type="text"
+                      value="${escapeHtml(customCity)}"
+                      placeholder="Zadej název města nebo obce (např. Šenov, Olomouc)..."
+                      class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                    />
+                  </div>`
+                : ''
+            }
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Období</label>
+            <div class="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+              ${periodOptions
+                .map((opt) => {
+                  const active = period === opt.key;
+                  return `<button
+                    type="button"
+                    data-period-filter="${opt.key}"
+                    class="rounded-xl px-2.5 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? 'bg-rose-600 text-white shadow-xs'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    }"
+                  >${escapeHtml(opt.label)}</button>`;
+                })
+                .join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Počet výsledků a rychlé zrušení filtrů -->
+        <div class="flex items-center justify-between px-1">
+          <p class="text-xs font-medium text-slate-600">
+            Nalezeno setkání: <span class="font-bold text-slate-900">${filtered.length}</span>
+          </p>
+          ${
+            city !== 'ALL' || period !== 'ALL' || search
+              ? `<button id="resetFiltersBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
+                  Zrušit filtry
+                </button>`
+              : ''
+          }
+        </div>
+
+        <!-- Seznam vzkazů o setkání -->
+        <section class="space-y-3">
+          ${
+            filtered.length === 0
+              ? `<div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+                  <p class="text-sm font-semibold text-slate-800">Žádné odpovídající vzkazy</p>
+                  <p class="mt-1 text-xs text-slate-500">
+                    Zkus upravit filtr města, období nebo klíčové slovo, případně přidej vlastní setkání.
+                  </p>
+                </div>`
+              : filtered
+                  .map((item) => {
+                    const replyCount = Array.isArray(item.replies) ? item.replies.length : 0;
+                    const isReported = Boolean(appState.reportedIds[item.id]);
+                    const threadStatus = getThreadStatus(item);
+                    return `
+                      <article class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs transition hover:border-rose-200">
+                        <div class="flex items-start justify-between gap-2">
+                          <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                              <span class="inline-flex items-center rounded-lg bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-700">
+                                ${escapeHtml(item.city)}
+                              </span>
+                              <span class="inline-flex items-center rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                                Anonymní autor
+                              </span>
+                              <span class="text-xs font-medium text-slate-500">
+                                ${escapeHtml(formatDisplayDate(item.date))} · ${escapeHtml(item.timeWindow)}
+                              </span>
+                            </div>
+                            <h3 class="mt-1.5 text-sm font-bold text-slate-900 leading-snug">
+                              ${escapeHtml(item.location)}
+                            </h3>
+                          </div>
+                          ${
+                            isReported
+                              ? `<span class="shrink-0 rounded-lg bg-amber-50 border border-amber-200 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                                  Nahlášeno
+                                </span>`
+                              : ''
+                          }
+                        </div>
+
+                        <div class="mt-2">
+                          ${getThreadBadgeHtml(threadStatus)}
+                        </div>
+
+                        <div class="mt-2.5 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700 space-y-1">
+                          <p><span class="font-semibold text-slate-900">Popis osoby:</span> ${escapeHtml(item.description)}</p>
+                          ${
+                            item.situation
+                              ? `<p><span class="font-semibold text-slate-900">Situace:</span> ${escapeHtml(item.situation)}</p>`
+                              : ''
+                          }
+                        </div>
+
+                        <p class="mt-2.5 text-sm text-slate-800 leading-relaxed">
+                          „${escapeHtml(item.message)}“
+                        </p>
+
+                        <div class="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-3">
+                          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                            </svg>
+                            <span>${replyCount} ${replyCount === 1 ? 'odpověď' : replyCount >= 2 && replyCount <= 4 ? 'odpovědi' : 'odpovědí'}</span>
+                          </span>
+
+                          <button
+                            type="button"
+                            data-open-detail="${escapeHtml(item.id)}"
+                            class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-rose-700 active:scale-[0.98]"
+                          >
+                            <span>${threadStatus === 'unlocked' ? 'Otevřít chat' : 'Otevřít / Odepsat'}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="m9 18 6-6-6-6" />
+                            </svg>
+                          </button>
+                        </div>
+                      </article>
+                    `;
+                  })
+                  .join('')
+          }
+        </section>
+      `;
+
+      document.getElementById('openNewFromFeedBtn')?.addEventListener('click', () => {
+        navigateTo('new');
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      searchInput?.addEventListener('input', (e) => {
+        appState.filters.search = e.target.value;
+        saveState();
+        render();
+        const updatedInput = document.getElementById('searchInput');
+        if (updatedInput) {
+          updatedInput.focus();
+          const len = updatedInput.value.length;
+          updatedInput.setSelectionRange(len, len);
+        }
+      });
+
+      document.getElementById('clearSearchBtn')?.addEventListener('click', () => {
+        appState.filters.search = '';
+        saveState();
+        render();
+      });
+
+      container.querySelectorAll('[data-city-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.filters.city = btn.getAttribute('data-city-filter');
+          saveState();
+          render();
+          if (appState.filters.city === 'CUSTOM') {
+            document.getElementById('customCityInput')?.focus();
+          }
+        });
+      });
+
+      const customCityInput = document.getElementById('customCityInput');
+      customCityInput?.addEventListener('input', (e) => {
+        appState.filters.customCity = e.target.value;
+        saveState();
+        render();
+        const updatedCustom = document.getElementById('customCityInput');
+        if (updatedCustom) {
+          updatedCustom.focus();
+          const len = updatedCustom.value.length;
+          updatedCustom.setSelectionRange(len, len);
+        }
+      });
+
+      container.querySelectorAll('[data-period-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.filters.period = btn.getAttribute('data-period-filter');
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById('resetFiltersBtn')?.addEventListener('click', () => {
+        appState.filters = {
+          city: 'ALL',
+          customCity: '',
+          period: 'ALL',
+          search: '',
+        };
+        saveState();
+        render();
+      });
+
+      container.querySelectorAll('[data-open-detail]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigateTo('detail', btn.getAttribute('data-open-detail'));
+        });
+      });
+    }
+
+    // =========================================================================
+    // Obrazovka 2: Formulář pro zadání nového setkání
+    // =========================================================================
+    function renderNewEncounterScreen(container) {
+      const todayIso = formatDateOffset(0);
+      const remEncounters = getRemainingNewEncounters();
+      const isEncounterLimitReached = remEncounters <= 0;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Nový vzkaz o setkání</h2>
+              <p class="text-xs text-slate-500">
+                Denní limit nových vzkazů: zbývá <strong>${remEncounters}</strong> z ${LIMITS.MAX_NEW_ENCOUNTERS_PER_DAY}.
+              </p>
+            </div>
+            <button
+              id="cancelNewBtn"
+              type="button"
+              class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            >
+              Zpět
+            </button>
+          </div>
+
+          <!-- Upozornění na anonymitu autora a bezpečné psaní bez citlivých údajů -->
+          <div class="rounded-2xl border border-slate-200/90 bg-slate-50/90 p-3.5 text-xs text-slate-700 space-y-1">
+            <p class="font-bold text-slate-900">Vzkaz je zveřejněn pod označením „Anonymní autor“</p>
+            <p class="text-slate-600 leading-relaxed">
+              Veřejně se nezobrazuje tvé jméno ani profil. Pro bezpečné psaní bez nechtěného prozrazení osobních údajů neuváděj do popisu ani vzkazu své kontaktní údaje, příjmení, adresu ani jiné citlivé informace.
+            </p>
+          </div>
+
+          ${
+            isEncounterLimitReached
+              ? `<div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 space-y-2">
+                  <p class="font-bold">Dnešní limit nových vzkazů (${LIMITS.MAX_NEW_ENCOUNTERS_PER_DAY}) byl vyčerpán</p>
+                  <p class="text-amber-800 leading-relaxed">
+                    Chráníme tím přehlednost feedu proti zaplavení. Další vzkaz bude možné přidat další den nebo po obnovení ukázkových dat.
+                  </p>
+                </div>`
+              : `<form id="newEncounterForm" class="space-y-3.5 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+                  <div>
+                    <label for="newCity" class="mb-1 block text-xs font-semibold text-slate-700">
+                      Město <span class="text-rose-600">*</span>
+                    </label>
+                    <input
+                      id="newCity"
+                      name="city"
+                      type="text"
+                      list="commonCitiesList"
+                      required
+                      placeholder="Např. Ostrava, Praha, Brno..."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                    />
+                    <datalist id="commonCitiesList">
+                      <option value="Ostrava"></option>
+                      <option value="Praha"></option>
+                      <option value="Brno"></option>
+                      <option value="Olomouc"></option>
+                      <option value="Plzeň"></option>
+                    </datalist>
+                  </div>
+
+                  <div>
+                    <label for="newLocation" class="mb-1 block text-xs font-semibold text-slate-700">
+                      Kde – konkrétní místo (podnik, zastávka, akce, trasa) <span class="text-rose-600">*</span>
+                    </label>
+                    <input
+                      id="newLocation"
+                      name="location"
+                      type="text"
+                      required
+                      placeholder="Např. Kavárna u parku, zastávka Hlavní nádraží..."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                    />
+                  </div>
+
+                  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div>
+                      <label for="newDate" class="mb-1 block text-xs font-semibold text-slate-700">
+                        Kdy – datum <span class="text-rose-600">*</span>
+                      </label>
+                      <input
+                        id="newDate"
+                        name="date"
+                        type="date"
+                        value="${todayIso}"
+                        required
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                      />
+                    </div>
+
+                    <div>
+                      <label for="newTimeWindow" class="mb-1 block text-xs font-semibold text-slate-700">
+                        Časové okno <span class="text-rose-600">*</span>
+                      </label>
+                      <input
+                        id="newTimeWindow"
+                        name="timeWindow"
+                        type="text"
+                        required
+                        placeholder="Např. 17:00–18:00"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="newDescription" class="mb-1 block text-xs font-semibold text-slate-700">
+                      Popis osoby <span class="text-rose-600">*</span>
+                    </label>
+                    <textarea
+                      id="newDescription"
+                      name="description"
+                      rows="2"
+                      required
+                      placeholder="Oblečení, batoh/taška, účes, brýle nebo výrazný detail..."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                    ></textarea>
+                  </div>
+
+                  <div>
+                    <label for="newSituation" class="mb-1 block text-xs font-semibold text-slate-700">
+                      Situace / okolnosti setkání <span class="text-rose-600">*</span>
+                    </label>
+                    <input
+                      id="newSituation"
+                      name="situation"
+                      type="text"
+                      required
+                      placeholder="Např. Stáli jsme u stejného pultu nebo šli stejným směrem..."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                    />
+                  </div>
+
+                  <div>
+                    <label for="newMessage" class="mb-1 block text-xs font-semibold text-slate-700">
+                      Vzkaz <span class="text-rose-600">*</span>
+                    </label>
+                    <textarea
+                      id="newMessage"
+                      name="message"
+                      rows="3"
+                      required
+                      placeholder="Napiš, proč by ses rád/a znovu spojil/a..."
+                      class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm text-slate-900 focus:bg-white focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                    ></textarea>
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="w-full rounded-xl bg-rose-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 active:scale-[0.99]"
+                  >
+                    Zveřejnit vzkaz
+                  </button>
+                </form>`
+          }
+        </div>
+      `;
+
+      document.getElementById('cancelNewBtn')?.addEventListener('click', () => {
+        navigateTo('feed');
+      });
+
+      document.getElementById('newEncounterForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (getRemainingNewEncounters() <= 0) {
+          showToast('Dnešní limit nových vzkazů byl vyčerpán.', 'warn');
+          render();
+          return;
+        }
+
+        const formData = new FormData(e.target);
+        const city = String(formData.get('city') || '').trim();
+        const location = String(formData.get('location') || '').trim();
+        const date = String(formData.get('date') || '').trim();
+        const timeWindow = String(formData.get('timeWindow') || '').trim();
+        const description = String(formData.get('description') || '').trim();
+        const situation = String(formData.get('situation') || '').trim();
+        const message = String(formData.get('message') || '').trim();
+
+        if (!city || !location || !date || !timeWindow || !description || !situation || !message) {
+          showToast('Vyplň prosím všechna povinná pole.', 'warn');
+          return;
+        }
+
+        const newId = `enc_${Date.now()}`;
+        appState.encounters.unshift({
+          id: newId,
+          city,
+          location,
+          date,
+          timeWindow,
+          description,
+          situation,
+          message,
+          threadStatus: 'none',
+          replies: [],
+        });
+
+        ensureDailyUsageCurrent();
+        appState.dailyUsage.newEncountersCount += 1;
+        appState.myCreatedIds.unshift(newId);
+        appState.currentScreen = 'feed';
+        saveState();
+        render();
+        showToast('Vzkaz byl přidán pod označením Anonymní autor.', 'success');
+      });
+    }
+
+    // =========================================================================
+    // Obrazovka 3: Detail vzkazu, 1. odpověď (300 znaků) a stavy konverzace
+    // =========================================================================
+    function renderDetailScreen(container) {
+      const encounter = appState.encounters.find((item) => item.id === appState.selectedEncounterId);
+
+      if (!encounter) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center space-y-3">
+            <p class="text-sm font-semibold text-slate-800">Tento vzkaz už není k dispozici.</p>
+            <button
+              id="backMissingBtn"
+              type="button"
+              class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white"
+            >
+              Zpět na přehled
+            </button>
+          </div>
+        `;
+        document.getElementById('backMissingBtn')?.addEventListener('click', () => navigateTo('feed'));
         return;
       }
 
-      container.innerHTML = filtered
-        .map((e) => {
-          const existingThread = state.threads.find(
-            (t) => t.encounter_id === e.id && t.respondent_id === state.currentUserId
-          );
-          const isOwnPost = e.author_id === state.currentUserId;
+      const replies = Array.isArray(encounter.replies) ? encounter.replies : [];
+      const reportInfo = appState.reportedIds[encounter.id];
+      const isBlocked = appState.blockedEncounterIds.includes(encounter.id);
+      const threadStatus = getThreadStatus(encounter);
 
-          let actionHtml = "";
-          if (isOwnPost) {
-            actionHtml = `<span class="badge">Tvůj vzkaz (veřejně anonymní)</span>`;
-          } else if (existingThread) {
-            actionHtml = `<button type="button" class="small secondary" onclick="showScreen('threads')">Otevřít vlákno (${existingThread.status})</button>`;
-          } else {
-            actionHtml = `
-              <div style="margin-top: 10px;">
-                <label for="reply-${e.id}">Úvodní odpověď (max. ${LIMITS.maxInitialReplyLen} znaků)</label>
-                <textarea id="reply-${e.id}" maxlength="${LIMITS.maxInitialReplyLen}" placeholder="Napiš krátké ověření nebo pozdrav…"></textarea>
-                <div class="row-actions">
-                  <button type="button" class="small" onclick="handleInitialReply('${e.id}')">Poslat úvodní zprávu</button>
-                  <button type="button" class="small secondary" onclick="reportEncounter('${e.id}')">Nahlásit</button>
-                </div>
-              </div>
-            `;
-          }
+      const remInitialReplies = getRemainingInitialReplies();
+      const remConvMsgs = getRemainingConversationMsgs();
 
-          return `
-            <article class="card">
-              <div class="encounter-meta">
-                <strong>${escapeHtml(e.city)}</strong>
-                <span>· ${escapeHtml(e.location_label)}</span>
-                <span>· ${escapeHtml(String(e.encounter_date).slice(0, 10))}</span>
-                <span>· ${escapeHtml(e.time_window)}</span>
-                <span class="badge">Anonymní autor</span>
-              </div>
-              <p><strong>Osoba:</strong> ${escapeHtml(e.person_description)}</p>
-              <p><strong>Situace:</strong> ${escapeHtml(e.situation_note)}</p>
-              <p>${escapeHtml(e.message)}</p>
-              ${actionHtml}
-            </article>
+      let statusBannerHtml = '';
+      if (isBlocked) {
+        statusBannerHtml = `
+          <div class="rounded-2xl border border-slate-300 bg-slate-100 p-3.5 text-xs text-slate-800 space-y-2">
+            <p class="font-bold">Vlákno je zablokované</p>
+            <p class="text-slate-600">Další zprávy v tomto vlákně byly zastaveny.</p>
+            <button
+              id="unblockThreadBtn"
+              type="button"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Odblokovat vlákno
+            </button>
+          </div>
+        `;
+      } else if (threadStatus === 'unlocked') {
+        statusBannerHtml = `
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/90 p-3.5 text-xs text-emerald-950 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold">Stav: unlocked (odemčeno)</span>
+              <span class="text-[11px] font-semibold text-emerald-800">
+                Zbývá ${remConvMsgs} zpráv dnes
+              </span>
+            </div>
+            <p class="text-emerald-800 leading-relaxed">
+              Autor vzkazu reagoval – konverzace je odemčená pro další psaní (až ${LIMITS.UNLOCKED_MSG_MAX_CHARS} znaků na zprávu).
+            </p>
+          </div>
+        `;
+      } else if (threadStatus === 'pending_first_reply') {
+        statusBannerHtml = `
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-950 space-y-2.5">
+            <div class="space-y-1">
+              <p class="font-bold">Stav: pending_first_reply (čeká na odpověď autora)</p>
+              <p class="text-amber-800 leading-relaxed">
+                Úvodní odpověď už byla odeslána (platí pravidlo 1 úvodní odpovědi před reakcí autora). Po reakci autora se vlákno odemkne pro další psaní.
+              </p>
+            </div>
+            <div class="border-t border-amber-200/80 pt-2">
+              <button
+                id="simulateAuthorReplyBtn"
+                type="button"
+                class="w-full rounded-xl bg-amber-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-800 active:scale-[0.99]"
+              >
+                Simulovat odpověď autora (odemknout na unlocked)
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        statusBannerHtml = `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">Připraveno na 1. úvodní odpověď</span>
+              <span class="text-[11px] font-semibold text-rose-700">
+                Zbývá ${remInitialReplies} z ${LIMITS.MAX_INITIAL_REPLIES_PER_DAY} dnes
+              </span>
+            </div>
+            <p class="text-slate-600 leading-relaxed">
+              Můžeš poslat 1 úvodní odpověď (max. ${LIMITS.INITIAL_REPLY_MAX_CHARS} znaků) s detailem pro ověření. Po reakci autora se vlákno odemkne.
+            </p>
+          </div>
+        `;
+      }
+
+      let actionSectionHtml = '';
+      if (isBlocked) {
+        actionSectionHtml = `
+          <section class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+            V zablokovaném vlákně nelze posílat nové zprávy.
+          </section>
+        `;
+      } else if (threadStatus === 'none') {
+        if (remInitialReplies <= 0) {
+          actionSectionHtml = `
+            <section class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900 space-y-1">
+              <p class="font-bold">Denní limit úvodních odpovědí (${LIMITS.MAX_INITIAL_REPLIES_PER_DAY}) je vyčerpán</p>
+              <p class="text-amber-800">
+                Další úvodní odpověď bude možné poslat další den. V již odemčených vláknech ale můžeš psát dál.
+              </p>
+            </section>
           `;
-        })
-        .join("");
-    }
+        } else {
+          actionSectionHtml = `
+            <section class="rounded-2xl border border-rose-200/80 bg-rose-50/30 p-4 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">To jsem já / Poslat úvodní odpověď</h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Doplň detail ze situace pro ověření shody (max. ${LIMITS.INITIAL_REPLY_MAX_CHARS} znaků).
+                </p>
+              </div>
 
-    async function handleCreateEncounter(ev) {
-      ev.preventDefault();
-      const payload = {
-        city: document.getElementById("cityInput").value.trim(),
-        locationLabel: document.getElementById("locationInput").value.trim(),
-        encounterDate: document.getElementById("dateInput").value,
-        timeWindow: document.getElementById("windowInput").value.trim(),
-        personDescription: document.getElementById("personInput").value.trim(),
-        situationNote: document.getElementById("situationInput").value.trim(),
-        message: document.getElementById("messageInput").value.trim()
-      };
+              <form id="initialReplyForm" class="space-y-3">
+                <div>
+                  <label for="verificationDetailInput" class="mb-1 block text-xs font-semibold text-slate-700">
+                    Ověřovací detail ze situace (volitelné)
+                  </label>
+                  <input
+                    id="verificationDetailInput"
+                    name="verificationDetail"
+                    type="text"
+                    maxlength="140"
+                    placeholder="Např. co bylo na stole, jaký jel spoj, co zaznělo..."
+                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                  />
+                </div>
 
-      const usage = getTodayUsage();
-      if (usage.posts >= LIMITS.dailyPosts) {
-        showBanner(`Dosažen denní limit ${LIMITS.dailyPosts} vzkazů.`, "err");
-        return;
-      }
+                <div>
+                  <div class="mb-1 flex items-center justify-between">
+                    <label for="initialReplyTextInput" class="text-xs font-semibold text-slate-700">
+                      Úvodní odpověď <span class="text-rose-600">*</span>
+                    </label>
+                    <span id="initialCharCounter" class="text-[11px] font-medium text-slate-500">
+                      0 / ${LIMITS.INITIAL_REPLY_MAX_CHARS}
+                    </span>
+                  </div>
+                  <textarea
+                    id="initialReplyTextInput"
+                    name="replyText"
+                    rows="3"
+                    maxlength="${LIMITS.INITIAL_REPLY_MAX_CHARS}"
+                    required
+                    placeholder="Napiš krátkou ověřovací odpověď..."
+                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-500/20"
+                  ></textarea>
+                </div>
 
-      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
-        try {
-          await apiRequest("/api/encounters", {
-            method: "POST",
-            body: JSON.stringify(payload)
-          });
-        } catch (err) {
-          showBanner(err.message, "err");
-          return;
+                <button
+                  type="submit"
+                  class="w-full rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-rose-700 active:scale-[0.99]"
+                >
+                  Odeslat úvodní odpověď
+                </button>
+              </form>
+            </section>
+          `;
+        }
+      } else if (threadStatus === 'pending_first_reply') {
+        actionSectionHtml = `
+          <section class="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-4 space-y-2.5">
+            <h3 class="text-sm font-bold text-slate-900">Další zprávy jsou zatím uzamčeny (pending_first_reply)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Na tento vzkaz už byla odeslána úvodní odpověď. Aby nedocházelo k zahlcování, další zprávy se odemknou až po reakci autora vzkazu.
+            </p>
+            <button
+              id="simulateAuthorReplySecondaryBtn"
+              type="button"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100"
+            >
+              Simulovat odpověď autora a odemknout konverzaci
+            </button>
+          </section>
+        `;
+      } else if (threadStatus === 'unlocked') {
+        if (remConvMsgs <= 0) {
+          actionSectionHtml = `
+            <section class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900">
+              <p class="font-bold">Denní limit zpráv v konverzacích (${LIMITS.MAX_CONVERSATION_MSGS_PER_DAY}) byl vyčerpán</p>
+            </section>
+          `;
+        } else {
+          actionSectionHtml = `
+            <section class="rounded-2xl border border-emerald-200/90 bg-emerald-50/30 p-4 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Psát do odemčené konverzace (unlocked)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">
+                  Můžete se domluvit na dalším spojení (max. ${LIMITS.UNLOCKED_MSG_MAX_CHARS} znaků).
+                </p>
+              </div>
+
+              <form id="unlockedMsgForm" class="space-y-3">
+                <div>
+                  <div class="mb-1 flex items-center justify-between">
+                    <label for="unlockedMsgInput" class="text-xs font-semibold text-slate-700">
+                      Zpráva <span class="text-rose-600">*</span>
+                    </label>
+                    <span id="unlockedCharCounter" class="text-[11px] font-medium text-slate-500">
+                      0 / ${LIMITS.UNLOCKED_MSG_MAX_CHARS}
+                    </span>
+                  </div>
+                  <textarea
+                    id="unlockedMsgInput"
+                    name="msgText"
+                    rows="3"
+                    maxlength="${LIMITS.UNLOCKED_MSG_MAX_CHARS}"
+                    required
+                    placeholder="Napiš další zprávu do konverzace..."
+                    class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                  ></textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  class="w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-800 active:scale-[0.99]"
+                >
+                  Odeslat zprávu v konverzaci
+                </button>
+              </form>
+            </section>
+          `;
         }
       }
 
-      const newEnc = {
-        id: "enc-" + Date.now(),
-        author_id: state.currentUserId,
-        city: payload.city,
-        location_label: payload.locationLabel,
-        encounter_date: payload.encounterDate,
-        time_window: payload.timeWindow,
-        person_description: payload.personDescription,
-        situation_note: payload.situationNote,
-        message: payload.message,
-        status: "active",
-        created_at: new Date().toISOString()
-      };
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              id="backFromDetailBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <span>Zpět</span>
+            </button>
 
-      state.encounters.unshift(newEnc);
-      usage.posts += 1;
-      persistState();
-      document.getElementById("createForm").reset();
-      showBanner("Vzkaz byl zveřejněn anonymně.");
-      showScreen("feed");
-    }
+            <div class="flex items-center gap-1.5">
+              <button
+                id="toggleBlockBtn"
+                type="button"
+                class="rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  isBlocked
+                    ? 'border-slate-300 bg-slate-200 text-slate-800'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }"
+              >
+                ${isBlocked ? 'Odblokovat' : 'Zablokovat'}
+              </button>
 
-    async function handleInitialReply(encounterId) {
-      const textarea = document.getElementById("reply-" + encounterId);
-      const body = (textarea ? textarea.value : "").trim();
-      if (!body) {
-        showBanner("Napiš prosím úvodní zprávu.", "err");
-        return;
-      }
-      if (body.length > LIMITS.maxInitialReplyLen) {
-        showBanner(`Úvodní zpráva může mít nejvýše ${LIMITS.maxInitialReplyLen} znaků.`, "err");
-        return;
-      }
+              <button
+                id="toggleReportBoxBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                  reportInfo
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                  <line x1="4" x2="4" y1="22" y2="15" />
+                </svg>
+                <span>${reportInfo ? 'Nahlášeno' : 'Nahlásit'}</span>
+              </button>
+            </div>
+          </div>
 
-      const enc = state.encounters.find((x) => x.id === encounterId);
-      if (!enc) return;
-      if (enc.author_id === state.currentUserId) {
-        showBanner("Nemůžeš odpovědět na vlastní vzkaz.", "err");
-        return;
-      }
+          ${statusBannerHtml}
 
-      const usage = getTodayUsage();
-      if (usage.initialReplies >= LIMITS.dailyInitialReplies) {
-        showBanner(`Dosažen denní limit ${LIMITS.dailyInitialReplies} úvodních odpovědí.`, "err");
-        return;
-      }
-
-      const already = state.threads.find(
-        (t) => t.encounter_id === encounterId && t.respondent_id === state.currentUserId
-      );
-      if (already) {
-        showBanner("Na tento vzkaz už máš rozpracované vlákno.", "err");
-        return;
-      }
-
-      let threadId = "thr-" + Date.now();
-      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
-        try {
-          const res = await apiRequest(`/api/encounters/${encounterId}/replies`, {
-            method: "POST",
-            body: JSON.stringify({ body })
-          });
-          if (res.thread && res.thread.id) threadId = res.thread.id;
-        } catch (err) {
-          showBanner(err.message, "err");
-          return;
-        }
-      }
-
-      state.threads.unshift({
-        id: threadId,
-        encounter_id: encounterId,
-        author_id: enc.author_id,
-        respondent_id: state.currentUserId,
-        status: "pending_first_reply",
-        messages: [
-          {
-            id: "msg-" + Date.now(),
-            sender_id: state.currentUserId,
-            body,
-            created_at: new Date().toISOString()
+          ${
+            reportInfo
+              ? `<div class="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs text-amber-900">
+                  <p class="font-bold">Příspěvek byl označen jako nahlášený</p>
+                  <p class="mt-0.5 text-amber-800">Důvod: ${escapeHtml(reportInfo.reason)} (${escapeHtml(reportInfo.reportedAt)})</p>
+                </div>`
+              : `<div id="reportDrawer" class="hidden rounded-2xl border border-amber-200 bg-amber-50/80 p-3.5 space-y-2.5">
+                  <p class="text-xs font-bold text-amber-950">Nahlásit nevhodný nebo zavádějící příspěvek</p>
+                  <select
+                    id="reportReasonSelect"
+                    class="w-full rounded-xl border border-amber-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                  >
+                    <option value="Nevhodný nebo obtěžující obsah">Nevhodný nebo obtěžující obsah</option>
+                    <option value="Spam nebo reklama">Spam nebo reklama</option>
+                    <option value="Zveřejnění citlivých osobních údajů">Zveřejnění citlivých osobních údajů</option>
+                    <option value="Jiný důvod">Jiný důvod</option>
+                  </select>
+                  <div class="flex justify-end gap-2">
+                    <button
+                      id="cancelReportBtn"
+                      type="button"
+                      class="rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-amber-100/70"
+                    >
+                      Zrušit
+                    </button>
+                    <button
+                      id="confirmReportBtn"
+                      type="button"
+                      class="rounded-xl bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
+                    >
+                      Potvrdit nahlášení
+                    </button>
+                  </div>
+                </div>`
           }
-        ]
+
+          <article class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="rounded-lg bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700">
+                  ${escapeHtml(encounter.city)}
+                </span>
+                <span class="rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                  Anonymní autor
+                </span>
+                <span class="text-xs font-medium text-slate-600">
+                  ${escapeHtml(formatDisplayDate(encounter.date))} · ${escapeHtml(encounter.timeWindow)}
+                </span>
+              </div>
+              ${getThreadBadgeHtml(threadStatus)}
+            </div>
+
+            <h2 class="text-base font-bold text-slate-900">
+              ${escapeHtml(encounter.location)}
+            </h2>
+
+            <div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-700 space-y-1.5">
+              <p><span class="font-semibold text-slate-900">Popis osoby:</span> ${escapeHtml(encounter.description)}</p>
+              ${
+                encounter.situation
+                  ? `<p><span class="font-semibold text-slate-900">Situace:</span> ${escapeHtml(encounter.situation)}</p>`
+                  : ''
+              }
+            </div>
+
+            <div class="rounded-xl border border-rose-100 bg-rose-50/40 p-3.5">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-700 mb-1">Vzkaz</p>
+              <p class="text-sm text-slate-900 leading-relaxed">„${escapeHtml(encounter.message)}“</p>
+            </div>
+          </article>
+
+          <section class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">
+                Vlákno zpráv (${replies.length})
+              </h3>
+              ${getThreadBadgeHtml(threadStatus)}
+            </div>
+
+            ${
+              replies.length === 0
+                ? `<p class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">
+                    Zatím žádné odpovědi. Pokud se v popisu poznáváš, můžeš poslat 1 úvodní odpověď (max. ${LIMITS.INITIAL_REPLY_MAX_CHARS} znaků).
+                  </p>`
+                : `<div class="space-y-2.5">
+                    ${replies
+                      .map((rep) => {
+                        const isAuthorMsg = rep.role === 'author';
+                        const displayLabel = isAuthorMsg
+                          ? 'Anonymní autor vzkazu'
+                          : rep.authorLabel || 'Odpověď';
+                        return `
+                          <div class="rounded-xl border p-3 space-y-1 ${
+                            isAuthorMsg
+                              ? 'border-emerald-200/80 bg-emerald-50/50'
+                              : 'border-slate-100 bg-slate-50/80'
+                          }">
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-xs font-bold ${
+                                isAuthorMsg ? 'text-emerald-900' : 'text-slate-800'
+                              }">${escapeHtml(displayLabel)}</span>
+                              <span class="text-[11px] text-slate-400">${escapeHtml(rep.createdAt || 'Právě teď')}</span>
+                            </div>
+                            ${
+                              rep.verificationDetail
+                                ? `<p class="text-[11px] font-medium text-rose-700 bg-rose-50/80 rounded-lg px-2 py-1 inline-block">
+                                    Ověřovací detail: ${escapeHtml(rep.verificationDetail)}
+                                  </p>`
+                                : ''
+                            }
+                            <p class="text-xs text-slate-700 leading-relaxed pt-0.5">${escapeHtml(rep.text)}</p>
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+            }
+          </section>
+
+          ${actionSectionHtml}
+        </div>
+      `;
+
+      function handleSimulateAuthorReply() {
+        if (!Array.isArray(encounter.replies)) {
+          encounter.replies = [];
+        }
+        const alreadyHasAuthor = encounter.replies.some((r) => r.role === 'author');
+        if (!alreadyHasAuthor) {
+          const nowTime = new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+          encounter.replies.push({
+            id: `rep_auth_${Date.now()}`,
+            role: 'author',
+            authorLabel: 'Anonymní autor vzkazu',
+            verificationDetail: '',
+            text: 'Ahoj, ten detail sedí! Konverzace je tímto odemčená pro další psaní.',
+            createdAt: `dnes v ${nowTime}`,
+          });
+        }
+        encounter.threadStatus = 'unlocked';
+        saveState();
+        render();
+        showToast('Autor odpověděl – konverzace je nyní ve stavu unlocked.', 'success');
+      }
+
+      document.getElementById('backFromDetailBtn')?.addEventListener('click', () => {
+        navigateTo('feed');
       });
 
-      usage.initialReplies += 1;
-      persistState();
-      showBanner("Úvodní zpráva odeslána. Stav vlákna: pending_first_reply.");
-      showScreen("threads");
-    }
+      document.getElementById('toggleBlockBtn')?.addEventListener('click', () => {
+        const idx = appState.blockedEncounterIds.indexOf(encounter.id);
+        if (idx >= 0) {
+          appState.blockedEncounterIds.splice(idx, 1);
+          showToast('Vlákno bylo odblokováno.', 'info');
+        } else {
+          appState.blockedEncounterIds.push(encounter.id);
+          showToast('Vlákno bylo zablokováno.', 'info');
+        }
+        saveState();
+        render();
+      });
 
-    async function handleThreadMessage(threadId) {
-      const input = document.getElementById("msg-input-" + threadId);
-      const body = (input ? input.value : "").trim();
-      if (!body) {
-        showBanner("Zpráva nesmí být prázdná.", "err");
-        return;
-      }
+      document.getElementById('unblockThreadBtn')?.addEventListener('click', () => {
+        appState.blockedEncounterIds = appState.blockedEncounterIds.filter((id) => id !== encounter.id);
+        saveState();
+        render();
+        showToast('Vlákno bylo odblokováno.', 'info');
+      });
 
-      const thread = state.threads.find((t) => t.id === threadId);
-      if (!thread) return;
-
-      const isAuthor = thread.author_id === state.currentUserId;
-      const isRespondent = thread.respondent_id === state.currentUserId;
-      if (!isAuthor && !isRespondent) {
-        showBanner("Nemáš oprávnění psát do této konverzace.", "err");
-        return;
-      }
-
-      if (thread.status === "blocked" || thread.status === "closed") {
-        showBanner("Tato konverzace je uzavřená nebo zablokovaná.", "err");
-        return;
-      }
-
-      if (thread.status === "pending_first_reply" && !isAuthor) {
-        showBanner("Čeká se na odpověď autora vzkazu. Další zprávu můžeš poslat po odemčení.", "err");
-        return;
-      }
-
-      const usage = getTodayUsage();
-      if (thread.status === "unlocked" && usage.unlockedMessages >= LIMITS.dailyUnlockedMessages) {
-        showBanner(`Dosažen denní limit ${LIMITS.dailyUnlockedMessages} zpráv v otevřených konverzacích.`, "err");
-        return;
-      }
-
-      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
-        try {
-          await apiRequest(`/api/threads/${threadId}/messages`, {
-            method: "POST",
-            body: JSON.stringify({ body })
-          });
-        } catch (err) {
-          showBanner(err.message, "err");
+      const drawer = document.getElementById('reportDrawer');
+      document.getElementById('toggleReportBoxBtn')?.addEventListener('click', () => {
+        if (reportInfo) {
+          showToast('Tento příspěvek už je označen jako nahlášený.', 'info');
           return;
         }
-      }
-
-      thread.messages.push({
-        id: "msg-" + Date.now(),
-        sender_id: state.currentUserId,
-        body,
-        created_at: new Date().toISOString()
+        drawer?.classList.toggle('hidden');
       });
 
-      if (thread.status === "pending_first_reply" && isAuthor) {
-        thread.status = "unlocked";
-        showBanner("Odpověděl jsi — konverzace je nyní odemčena (unlocked).");
-      } else if (thread.status === "unlocked") {
-        usage.unlockedMessages += 1;
-        showBanner("Zpráva odeslána.");
-      }
+      document.getElementById('cancelReportBtn')?.addEventListener('click', () => {
+        drawer?.classList.add('hidden');
+      });
 
-      persistState();
-      renderThreads();
-      updateHeaderBadges();
+      document.getElementById('confirmReportBtn')?.addEventListener('click', () => {
+        const reasonSelect = document.getElementById('reportReasonSelect');
+        const reason = reasonSelect ? reasonSelect.value : 'Nevhodný obsah';
+        const nowTime = new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+
+        appState.reportedIds[encounter.id] = {
+          reason,
+          reportedAt: `dnes v ${nowTime}`,
+        };
+        saveState();
+        render();
+        showToast('Příspěvek byl nahlášen.', 'info');
+      });
+
+      document.getElementById('simulateAuthorReplyBtn')?.addEventListener('click', handleSimulateAuthorReply);
+      document.getElementById('simulateAuthorReplySecondaryBtn')?.addEventListener('click', handleSimulateAuthorReply);
+
+      const initialTextarea = document.getElementById('initialReplyTextInput');
+      const initialCounter = document.getElementById('initialCharCounter');
+      initialTextarea?.addEventListener('input', () => {
+        if (initialCounter) {
+          initialCounter.textContent = `${initialTextarea.value.length} / ${LIMITS.INITIAL_REPLY_MAX_CHARS}`;
+        }
+      });
+
+      document.getElementById('initialReplyForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (getThreadStatus(encounter) !== 'none') {
+          showToast('Na tento vzkaz už byla úvodní odpověď odeslána.', 'warn');
+          render();
+          return;
+        }
+        if (getRemainingInitialReplies() <= 0) {
+          showToast('Denní limit úvodních odpovědí byl vyčerpán.', 'warn');
+          render();
+          return;
+        }
+
+        const formData = new FormData(e.target);
+        const verificationDetail = String(formData.get('verificationDetail') || '').trim().slice(0, 140);
+        const replyText = String(formData.get('replyText') || '').trim().slice(0, LIMITS.INITIAL_REPLY_MAX_CHARS);
+
+        if (!replyText) {
+          showToast('Napiš prosím text úvodní odpovědi.', 'warn');
+          return;
+        }
+
+        if (!Array.isArray(encounter.replies)) {
+          encounter.replies = [];
+        }
+
+        encounter.replies.push({
+          id: `rep_${Date.now()}`,
+          role: 'replier',
+          authorLabel: 'Ty (úvodní odpověď)',
+          verificationDetail,
+          text: replyText,
+          createdAt: 'právě teď',
+        });
+
+        encounter.threadStatus = 'pending_first_reply';
+        ensureDailyUsageCurrent();
+        appState.dailyUsage.newRepliesCount += 1;
+
+        if (!appState.myRepliedIds.includes(encounter.id)) {
+          appState.myRepliedIds.unshift(encounter.id);
+        }
+
+        saveState();
+        render();
+        showToast('Úvodní odpověď odeslána – stav vlákna je pending_first_reply.', 'success');
+      });
+
+      const unlockedTextarea = document.getElementById('unlockedMsgInput');
+      const unlockedCounter = document.getElementById('unlockedCharCounter');
+      unlockedTextarea?.addEventListener('input', () => {
+        if (unlockedCounter) {
+          unlockedCounter.textContent = `${unlockedTextarea.value.length} / ${LIMITS.UNLOCKED_MSG_MAX_CHARS}`;
+        }
+      });
+
+      document.getElementById('unlockedMsgForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (getThreadStatus(encounter) !== 'unlocked') {
+          showToast('Konverzace zatím není odemčená.', 'warn');
+          render();
+          return;
+        }
+        if (getRemainingConversationMsgs() <= 0) {
+          showToast('Denní limit zpráv v konverzacích byl vyčerpán.', 'warn');
+          render();
+          return;
+        }
+
+        const formData = new FormData(e.target);
+        const msgText = String(formData.get('msgText') || '').trim().slice(0, LIMITS.UNLOCKED_MSG_MAX_CHARS);
+        if (!msgText) {
+          showToast('Napiš prosím text zprávy.', 'warn');
+          return;
+        }
+
+        if (!Array.isArray(encounter.replies)) {
+          encounter.replies = [];
+        }
+
+        encounter.replies.push({
+          id: `rep_conv_${Date.now()}`,
+          role: 'replier',
+          authorLabel: 'Ty',
+          verificationDetail: '',
+          text: msgText,
+          createdAt: 'právě teď',
+        });
+
+        ensureDailyUsageCurrent();
+        appState.dailyUsage.conversationMsgsCount += 1;
+
+        if (!appState.myRepliedIds.includes(encounter.id)) {
+          appState.myRepliedIds.unshift(encounter.id);
+        }
+
+        saveState();
+        render();
+        showToast('Zpráva byla odeslána do odemčené konverzace.', 'success');
+      });
     }
 
-    function renderThreads() {
-      updateHeaderBadges();
-      const myThreads = state.threads.filter(
-        (t) => t.author_id === state.currentUserId || t.respondent_id === state.currentUserId
-      );
-      const container = document.getElementById("threadsList");
+    // =========================================================================
+    // Obrazovka 4: Moje vzkazy a konverzace
+    // =========================================================================
+    function renderMineScreen(container) {
+      const myCreated = appState.encounters.filter((item) => appState.myCreatedIds.includes(item.id));
+      const myReplied = appState.encounters.filter((item) => appState.myRepliedIds.includes(item.id));
 
-      if (!myThreads.length) {
-        container.innerHTML = `<div class="card"><p class="subtitle">Zatím nemáš žádnou konverzaci.</p></div>`;
-        return;
-      }
+      const remReplies = getRemainingInitialReplies();
+      const remEncounters = getRemainingNewEncounters();
+      const remConvMsgs = getRemainingConversationMsgs();
 
-      container.innerHTML = myThreads
-        .map((t) => {
-          const enc = state.encounters.find((e) => e.id === t.encounter_id);
-          const isAuthor = t.author_id === state.currentUserId;
-          const canSend =
-            t.status !== "blocked" &&
-            t.status !== "closed" &&
-            (t.status === "unlocked" || (t.status === "pending_first_reply" && isAuthor));
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Moje vzkazy a konverzace</h2>
+            <p class="text-xs text-slate-500">Přehled vlastních vzkazů, rozpracovaných vláken a dnešních limitů.</p>
+          </div>
 
-          const msgsHtml = (t.messages || [])
-            .map(
-              (m) => `
-              <div class="msg ${m.sender_id === state.currentUserId ? "me" : ""}">
-                <div class="msg-head">${m.sender_id === t.author_id ? "Autor vzkazu" : "Reagující"} · ${escapeHtml(String(m.created_at || "").slice(11, 16))}</div>
-                <div>${escapeHtml(m.body)}</div>
+          <section class="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3.5 space-y-2">
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Dnešní limity</h3>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl bg-white p-2.5 border border-slate-200/70">
+                <p class="text-[11px] text-slate-500">1. odpovědi</p>
+                <p class="mt-0.5 text-xs font-bold text-slate-900">${remReplies}/${LIMITS.MAX_INITIAL_REPLIES_PER_DAY}</p>
               </div>
-            `
-            )
-            .join("");
-
-          return `
-            <div class="card">
-              <div class="encounter-meta">
-                <strong>${enc ? escapeHtml(enc.city + " — " + enc.location_label) : "Vlákno"}</strong>
-                <span class="badge ${t.status === "unlocked" ? "unlocked" : "pending"}">${escapeHtml(t.status)}</span>
+              <div class="rounded-xl bg-white p-2.5 border border-slate-200/70">
+                <p class="text-[11px] text-slate-500">Nové vzkazy</p>
+                <p class="mt-0.5 text-xs font-bold text-slate-900">${remEncounters}/${LIMITS.MAX_NEW_ENCOUNTERS_PER_DAY}</p>
               </div>
-              <div class="thread-box">
-                ${msgsHtml}
-                ${
-                  canSend
-                    ? `
-                      <label for="msg-input-${t.id}">${t.status === "pending_first_reply" && isAuthor ? "Odpověz a odemkni konverzaci" : "Nová zpráva"}</label>
-                      <input id="msg-input-${t.id}" type="text" placeholder="Napiš zprávu…" />
-                      <button type="button" class="small" onclick="handleThreadMessage('${t.id}')">Odeslat</button>
-                    `
-                    : `<p class="subtitle">Čeká se na reakci autora vzkazu, než se vlákno odemkne.</p>`
-                }
+              <div class="rounded-xl bg-white p-2.5 border border-slate-200/70">
+                <p class="text-[11px] text-slate-500">Chat zprávy</p>
+                <p class="mt-0.5 text-xs font-bold text-slate-900">${remConvMsgs}/${LIMITS.MAX_CONVERSATION_MSGS_PER_DAY}</p>
               </div>
             </div>
-          `;
-        })
-        .join("");
+          </section>
+
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Moje přidané vzkazy (${myCreated.length})
+              </h3>
+              <button
+                id="mineAddNewBtn"
+                type="button"
+                class="text-xs font-semibold text-rose-600 hover:text-rose-700"
+              >
+                + Nový vzkaz
+              </button>
+            </div>
+
+            ${
+              myCreated.length === 0
+                ? `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
+                    Zatím jsi nepřidal/a žádný vlastní vzkaz.
+                  </div>`
+                : myCreated
+                    .map((item) => {
+                      const replyCount = Array.isArray(item.replies) ? item.replies.length : 0;
+                      const status = getThreadStatus(item);
+                      return `
+                        <div class="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs space-y-2">
+                          <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div>
+                              <span class="text-[11px] font-bold text-rose-700">${escapeHtml(item.city)}</span>
+                              <span class="text-[11px] text-slate-500"> · ${escapeHtml(formatDisplayDate(item.date))} · ${escapeHtml(item.timeWindow)}</span>
+                            </div>
+                            ${getThreadBadgeHtml(status)}
+                          </div>
+                          <h4 class="text-sm font-bold text-slate-900">${escapeHtml(item.location)}</h4>
+                          <p class="text-xs text-slate-700 line-clamp-2">„${escapeHtml(item.message)}“</p>
+                          <div class="flex items-center justify-between border-t border-slate-100 pt-2.5">
+                            <span class="text-xs font-medium text-slate-500">
+                              Odpovědí: <strong class="text-slate-800">${replyCount}</strong>
+                            </span>
+                            <div class="flex items-center gap-2">
+                              <button
+                                type="button"
+                                data-open-mine-detail="${escapeHtml(item.id)}"
+                                class="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-200"
+                              >
+                                Detail
+                              </button>
+                              <button
+                                type="button"
+                                data-delete-mine="${escapeHtml(item.id)}"
+                                class="rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                              >
+                                Smazat
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')
+            }
+          </section>
+
+          <section class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Moje odpovědi a konverzace (${myReplied.length})
+            </h3>
+
+            ${
+              myReplied.length === 0
+                ? `<div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-4 text-center text-xs text-slate-500">
+                    Zatím jsi na žádný vzkaz neodepsal/a. Otevři libovolné setkání v přehledu a vyzkoušej 1. úvodní odpověď.
+                  </div>`
+                : myReplied
+                    .map((item) => {
+                      const status = getThreadStatus(item);
+                      const repliesList = Array.isArray(item.replies) ? item.replies : [];
+                      const lastReply = repliesList[repliesList.length - 1];
+                      return `
+                        <div class="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs space-y-2">
+                          <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div>
+                              <span class="text-[11px] font-bold text-rose-700">${escapeHtml(item.city)}</span>
+                              <span class="text-[11px] text-slate-500"> · ${escapeHtml(formatDisplayDate(item.date))}</span>
+                            </div>
+                            ${getThreadBadgeHtml(status)}
+                          </div>
+                          <h4 class="text-sm font-bold text-slate-900">${escapeHtml(item.location)}</h4>
+                          ${
+                            lastReply
+                              ? `<p class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                                  <span class="font-semibold text-slate-900">${escapeHtml(
+                                    lastReply.role === 'author'
+                                      ? 'Anonymní autor vzkazu'
+                                      : lastReply.authorLabel || 'Zpráva'
+                                  )}:</span> ${escapeHtml(lastReply.text)}
+                                </p>`
+                              : ''
+                          }
+                          <div class="flex justify-end pt-1">
+                            <button
+                              type="button"
+                              data-open-mine-detail="${escapeHtml(item.id)}"
+                              class="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700"
+                            >
+                              ${status === 'unlocked' ? 'Otevřít odemčený chat' : 'Otevřít vlákno'}
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')
+            }
+          </section>
+        </div>
+      `;
+
+      document.getElementById('mineAddNewBtn')?.addEventListener('click', () => {
+        navigateTo('new');
+      });
+
+      container.querySelectorAll('[data-open-mine-detail]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navigateTo('detail', btn.getAttribute('data-open-mine-detail'));
+        });
+      });
+
+      container.querySelectorAll('[data-delete-mine]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idToDelete = btn.getAttribute('data-delete-mine');
+          appState.encounters = appState.encounters.filter((item) => item.id !== idToDelete);
+          appState.myCreatedIds = appState.myCreatedIds.filter((id) => id !== idToDelete);
+          appState.myRepliedIds = appState.myRepliedIds.filter((id) => id !== idToDelete);
+          if (appState.selectedEncounterId === idToDelete) {
+            appState.selectedEncounterId = null;
+          }
+          saveState();
+          render();
+          showToast('Tvůj vzkaz byl smazán.', 'info');
+        });
+      });
     }
 
-    function renderProfile() {
-      updateHeaderBadges();
-      document.getElementById("apiUrlInput").value = state.apiBaseUrl || "";
-      document.getElementById("userIdInput").value = state.currentUserId || "user-1";
+    // =========================================================================
+    // Hlavní vykreslování a inicializace událostí
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('appContent');
+      if (!container) return;
 
-      const mine = state.encounters.filter((e) => e.author_id === state.currentUserId);
-      const el = document.getElementById("myEncountersList");
-      if (!mine.length) {
-        el.innerHTML = `<p class="subtitle">Zatím nemáš žádné zveřejněné vzkazy.</p>`;
-        return;
+      updateNavActiveState();
+
+      switch (appState.currentScreen) {
+        case 'new':
+          renderNewEncounterScreen(container);
+          break;
+        case 'detail':
+          renderDetailScreen(container);
+          break;
+        case 'mine':
+          renderMineScreen(container);
+          break;
+        case 'feed':
+        default:
+          renderFeedScreen(container);
+          break;
       }
-      el.innerHTML
+    }
+
+    document.getElementById('navFeed')?.addEventListener('click', () => navigateTo('feed'));
+    document.getElementById('navNew')?.addEventListener('click', () => navigateTo('new'));
+    document.getElementById('navMine')?.addEventListener('click', () => navigateTo('mine'));
+
+    document.getElementById('resetDemoBtn')?.addEventListener('click', () => {
+      appState = createInitialState();
+      saveState();
+      render();
+      showToast('Ukázková data byla obnovena do výchozího stavu.', 'success');
+    });
+
+    render();
+  </script>
+</body>
+</html>
