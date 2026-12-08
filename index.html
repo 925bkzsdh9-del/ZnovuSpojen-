@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ZnovuSpojení" />
+  <title>ZnovuSpojení — Ztracená a nalezená setkání</title>
+  <link
+    rel="manifest"
+    href="data:application/manifest+json,%7B%22name%22%3A%22ZnovuSpojen%C3%AD%22%2C%22short_name%22%3A%22ZnovuSpojen%C3%AD%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f8fafc%22%2C%22theme_color%22%3A%22%230f766e%22%7D"
+  />
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --border: #e2e8f0;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--primary);
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+
+    .status-banner {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .status-banner.ok {
+      display: block;
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-banner.err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid #fecaca;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    button.danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    button.small {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .encounter-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .badge.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.unlocked {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .thread-box {
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      padding-top: 12px;
+    }
+
+    .msg {
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      background: #f1f5f9;
+    }
+
+    .msg.me {
+      background: var(--primary-soft);
+      margin-left: 18px;
+    }
+
+    .msg-head {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px;
+      z-index: 20;
+    }
+
+    .bottom-nav button {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 6px 8px;
+      flex: 1;
+      max-width: 170px;
+    }
+
+    .bottom-nav button.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div>
+          <h1>ZnovuSpojení</h1>
+          <p class="subtitle">Ztracená a nalezená setkání z reálného života</p>
+        </div>
+        <span class="pill" id="modeBadge">Lokální režim</span>
+      </div>
+      <div class="row-actions" style="margin-top: 10px;">
+        <span class="badge" id="limitInfo">Limity se načítají…</span>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner"></div>
+
+    <!-- OBRAZOVKA 1: PŘEHLED A VYHLEDÁVÁNÍ -->
+    <section id="screen-feed" class="screen active">
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <label for="filterCity">Město</label>
+            <input id="filterCity" type="text" placeholder="Např. Ostrava, Praha…" />
+          </div>
+          <div>
+            <label for="filterDate">Datum setkání</label>
+            <input id="filterDate" type="date" />
+          </div>
+        </div>
+        <label for="filterQuery">Klíčové slovo (místo, situace, popis)</label>
+        <input id="filterQuery" type="text" placeholder="Např. vlak, kavárna, červená bunda…" />
+        <div class="row-actions">
+          <button type="button" onclick="renderFeed()">Filtrovat</button>
+          <button type="button" class="secondary" onclick="resetFilters()">Zrušit filtry</button>
+        </div>
+      </div>
+
+      <div id="feedList"></div>
+    </section>
+
+    <!-- OBRAZOVKA 2: NOVÝ VZKAZ -->
+    <section id="screen-create" class="screen">
+      <div class="card">
+        <h2>Nový anonymní vzkaz o setkání</h2>
+        <div class="notice">
+          Autor zůstává veřejně anonymní. Nepiš sem telefon, e-mail, přesnou adresu ani jiné citlivé údaje.
+        </div>
+        <form id="createForm" onsubmit="handleCreateEncounter(event)">
+          <div class="grid-2">
+            <div>
+              <label for="cityInput">Město *</label>
+              <input id="cityInput" type="text" required placeholder="Ostrava" />
+            </div>
+            <div>
+              <label for="locationInput">Konkrétní místo *</label>
+              <input id="locationInput" type="text" required placeholder="Nádraží Svinov, nástupiště 2" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="dateInput">Datum *</label>
+              <input id="dateInput" type="date" required />
+            </div>
+            <div>
+              <label for="windowInput">Časové okno *</label>
+              <input id="windowInput" type="text" required placeholder="17:15–17:45" />
+            </div>
+          </div>
+          <label for="personInput">Popis osoby *</label>
+          <input id="personInput" type="text" required placeholder="Žena okolo 30 let, tmavý kabát, batoh" />
+
+          <label for="situationInput">Situace *</label>
+          <input id="situationInput" type="text" required placeholder="Společné čekání na zpožděný spoj" />
+
+          <label for="messageInput">Vzkaz *</label>
+          <textarea id="messageInput" required placeholder="Usmáli jsme se na sebe při hlášení o zpoždění, nestihl jsem se zeptat…"></textarea>
+
+          <button type="submit">Zveřejnit anonymně</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- OBRAZOVKA 3: KONVERZACE -->
+    <section id="screen-threads" class="screen">
+      <div class="card">
+        <h2>Moje konverzace</h2>
+        <p class="subtitle">
+          Úvodní odpověď má limit 300 znaků. Vlákno se odemkne (<strong>unlocked</strong>) až poté, co odpoví autor vzkazu.
+        </p>
+      </div>
+      <div id="threadsList"></div>
+    </section>
+
+    <!-- OBRAZOVKA 4: MOJE VZKAZY & NASTAVENÍ -->
+    <section id="screen-profile" class="screen">
+      <div class="card">
+        <h2>Připojení k API a testovací účet</h2>
+        <label for="apiUrlInput">Základní URL API (např. https://tvoje-api.up.railway.app/api)</label>
+        <input id="apiUrlInput" type="text" placeholder="Ponech prázdné pro lokální režim" />
+
+        <label for="userIdInput">ID testovacího uživatele (hlavička x-user-id)</label>
+        <input id="userIdInput" type="text" placeholder="user-1" />
+
+        <div class="row-actions">
+          <button type="button" onclick="saveConnectionSettings()">Uložit nastavení</button>
+          <button type="button" class="secondary" onclick="switchDemoUser('user-1')">Účet 1 (Autor)</button>
+          <button type="button" class="secondary" onclick="switchDemoUser('user-2')">Účet 2 (Reagující)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Moje vzkazy a data</h2>
+        <div id="myEncountersList"></div>
+        <div class="row-actions" style="margin-top: 12px;">
+          <button type="button" class="secondary" onclick="restoreSampleData()">Obnovit ukázková data</button>
+          <button type="button" class="danger" onclick="clearLocalData()">Smazat lokální data</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" id="nav-feed" class="active" onclick="showScreen('feed')">Vzkazy</button>
+    <button type="button" id="nav-create" onclick="showScreen('create')">Přidat vzkaz</button>
+    <button type="button" id="nav-threads" onclick="showScreen('threads')">Zprávy</button>
+    <button type="button" id="nav-profile" onclick="showScreen('profile')">Účet &amp; API</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "znovuspojeni_state_v1";
+    const LIMITS = {
+      dailyPosts: 5,
+      dailyInitialReplies: 5,
+      dailyUnlockedMessages: 80,
+      maxInitialReplyLen: 300
+    };
+
+    const SAMPLE_STATE = {
+      apiBaseUrl: "",
+      currentUserId: "user-1",
+      usageByDate: {},
+      encounters: [
+        {
+          id: "enc-1",
+          author_id: "user-1",
+          city: "Ostrava",
+          location_label: "Kavárna u Karoliny",
+          encounter_date: "2026-12-07",
+          time_window: "16:00–16:30",
+          person_description: "Muž se zelenou čepicí a knihou",
+          situation_note: "Poslední volné místo u okna",
+          message: "Půjčil jsi mi nabíječku, nestihli jsme si říct jména.",
+          status: "active",
+          created_at: "2026-12-07T16:35:00Z"
+        },
+        {
+          id: "enc-2",
+          author_id: "user-2",
+          city: "Praha",
+          location_label: "Metro Muzeum, přestup",
+          encounter_date: "2026-12-08",
+          time_window: "08:10–08:30",
+          person_description: "Dívka s látkovou taškou a sluchátky",
+          situation_note: "Společný běh na eskalátor",
+          message: "Spadl ti lístek a já ti ho podal u turniketů.",
+          status: "active",
+          created_at: "2026-12-08T08:35:00Z"
+        }
+      ],
+      threads: []
+    };
+
+    function todayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(SAMPLE_STATE);
+        return { ...structuredClone(SAMPLE_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(SAMPLE_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showBanner(msg, type = "ok") {
+      const el = document.getElementById("statusBanner");
+      el.textContent = msg;
+      el.className = "status-banner " + type;
+    }
+
+    function getTodayUsage(userId = state.currentUserId) {
+      const day = todayKey();
+      if (!state.usageByDate[day]) state.usageByDate[day] = {};
+      if (!state.usageByDate[day][userId]) {
+        state.usageByDate[day][userId] = {
+          posts: 0,
+          initialReplies: 0,
+          unlockedMessages: 0
+        };
+      }
+      return state.usageByDate[day][userId];
+    }
+
+    function updateHeaderBadges() {
+      const hasApi = Boolean(state.apiBaseUrl && state.apiBaseUrl.trim());
+      const badge = document.getElementById("modeBadge");
+      badge.textContent = hasApi ? "API režim" : "Lokální režim";
+
+      const u = getTodayUsage();
+      document.getElementById("limitInfo").textContent =
+        `Účet: ${state.currentUserId} · Vzkazy: ${u.posts}/${LIMITS.dailyPosts} · Úvodní odpovědi: ${u.initialReplies}/${LIMITS.dailyInitialReplies} · Zprávy: ${u.unlockedMessages}/${LIMITS.dailyUnlockedMessages}`;
+    }
+
+    async function apiRequest(path, options = {}) {
+      const base = state.apiBaseUrl.trim().replace(/\/+$/, "");
+      const cleanPath = path.startsWith("/") ? path : "/" + path;
+      const url = base.endsWith("/api") && cleanPath.startsWith("/api")
+        ? base + cleanPath.slice(4)
+        : base + cleanPath;
+
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "x-user-id": state.currentUserId,
+          ...(options.headers || {})
+        }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Chyba API (${res.status})`);
+      }
+      return data;
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.querySelectorAll(".bottom-nav button").forEach((b) => b.classList.remove("active"));
+      document.getElementById("screen-" + name).classList.add("active");
+      document.getElementById("nav-" + name).classList.add("active");
+
+      if (name === "feed") renderFeed();
+      if (name === "threads") renderThreads();
+      if (name === "profile") renderProfile();
+    }
+
+    function resetFilters() {
+      document.getElementById("filterCity").value = "";
+      document.getElementById("filterDate").value = "";
+      document.getElementById("filterQuery").value = "";
+      renderFeed();
+    }
+
+    async function renderFeed() {
+      updateHeaderBadges();
+      const city = document.getElementById("filterCity").value.trim().toLowerCase();
+      const dateVal = document.getElementById("filterDate").value;
+      const q = document.getElementById("filterQuery").value.trim().toLowerCase();
+
+      let items = state.encounters.filter((e) => e.status === "active");
+
+      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
+        try {
+          const params = new URLSearchParams();
+          if (city) params.set("city", city);
+          if (dateVal) params.set("dateFrom", dateVal);
+          if (q) params.set("q", q);
+          const apiData = await apiRequest(`/api/encounters?${params.toString()}`);
+          if (Array.isArray(apiData.encounters)) {
+            items = apiData.encounters;
+          }
+        } catch (err) {
+          showBanner(`API se nepodařilo načíst (${err.message}), zobrazuji lokální data.`, "err");
+        }
+      }
+
+      const filtered = items.filter((e) => {
+        if (city && !String(e.city || "").toLowerCase().includes(city)) return false;
+        if (dateVal && String(e.encounter_date || "").slice(0, 10) !== dateVal) return false;
+        if (q) {
+          const hay = [
+            e.city,
+            e.location_label,
+            e.person_description,
+            e.situation_note,
+            e.message
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById("feedList");
+      if (!filtered.length) {
+        container.innerHTML = `<div class="card"><p class="subtitle">Žádné vzkazy neodpovídají filtrům.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((e) => {
+          const existingThread = state.threads.find(
+            (t) => t.encounter_id === e.id && t.respondent_id === state.currentUserId
+          );
+          const isOwnPost = e.author_id === state.currentUserId;
+
+          let actionHtml = "";
+          if (isOwnPost) {
+            actionHtml = `<span class="badge">Tvůj vzkaz (veřejně anonymní)</span>`;
+          } else if (existingThread) {
+            actionHtml = `<button type="button" class="small secondary" onclick="showScreen('threads')">Otevřít vlákno (${existingThread.status})</button>`;
+          } else {
+            actionHtml = `
+              <div style="margin-top: 10px;">
+                <label for="reply-${e.id}">Úvodní odpověď (max. ${LIMITS.maxInitialReplyLen} znaků)</label>
+                <textarea id="reply-${e.id}" maxlength="${LIMITS.maxInitialReplyLen}" placeholder="Napiš krátké ověření nebo pozdrav…"></textarea>
+                <div class="row-actions">
+                  <button type="button" class="small" onclick="handleInitialReply('${e.id}')">Poslat úvodní zprávu</button>
+                  <button type="button" class="small secondary" onclick="reportEncounter('${e.id}')">Nahlásit</button>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <article class="card">
+              <div class="encounter-meta">
+                <strong>${escapeHtml(e.city)}</strong>
+                <span>· ${escapeHtml(e.location_label)}</span>
+                <span>· ${escapeHtml(String(e.encounter_date).slice(0, 10))}</span>
+                <span>· ${escapeHtml(e.time_window)}</span>
+                <span class="badge">Anonymní autor</span>
+              </div>
+              <p><strong>Osoba:</strong> ${escapeHtml(e.person_description)}</p>
+              <p><strong>Situace:</strong> ${escapeHtml(e.situation_note)}</p>
+              <p>${escapeHtml(e.message)}</p>
+              ${actionHtml}
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    async function handleCreateEncounter(ev) {
+      ev.preventDefault();
+      const payload = {
+        city: document.getElementById("cityInput").value.trim(),
+        locationLabel: document.getElementById("locationInput").value.trim(),
+        encounterDate: document.getElementById("dateInput").value,
+        timeWindow: document.getElementById("windowInput").value.trim(),
+        personDescription: document.getElementById("personInput").value.trim(),
+        situationNote: document.getElementById("situationInput").value.trim(),
+        message: document.getElementById("messageInput").value.trim()
+      };
+
+      const usage = getTodayUsage();
+      if (usage.posts >= LIMITS.dailyPosts) {
+        showBanner(`Dosažen denní limit ${LIMITS.dailyPosts} vzkazů.`, "err");
+        return;
+      }
+
+      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
+        try {
+          await apiRequest("/api/encounters", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          showBanner(err.message, "err");
+          return;
+        }
+      }
+
+      const newEnc = {
+        id: "enc-" + Date.now(),
+        author_id: state.currentUserId,
+        city: payload.city,
+        location_label: payload.locationLabel,
+        encounter_date: payload.encounterDate,
+        time_window: payload.timeWindow,
+        person_description: payload.personDescription,
+        situation_note: payload.situationNote,
+        message: payload.message,
+        status: "active",
+        created_at: new Date().toISOString()
+      };
+
+      state.encounters.unshift(newEnc);
+      usage.posts += 1;
+      persistState();
+      document.getElementById("createForm").reset();
+      showBanner("Vzkaz byl zveřejněn anonymně.");
+      showScreen("feed");
+    }
+
+    async function handleInitialReply(encounterId) {
+      const textarea = document.getElementById("reply-" + encounterId);
+      const body = (textarea ? textarea.value : "").trim();
+      if (!body) {
+        showBanner("Napiš prosím úvodní zprávu.", "err");
+        return;
+      }
+      if (body.length > LIMITS.maxInitialReplyLen) {
+        showBanner(`Úvodní zpráva může mít nejvýše ${LIMITS.maxInitialReplyLen} znaků.`, "err");
+        return;
+      }
+
+      const enc = state.encounters.find((x) => x.id === encounterId);
+      if (!enc) return;
+      if (enc.author_id === state.currentUserId) {
+        showBanner("Nemůžeš odpovědět na vlastní vzkaz.", "err");
+        return;
+      }
+
+      const usage = getTodayUsage();
+      if (usage.initialReplies >= LIMITS.dailyInitialReplies) {
+        showBanner(`Dosažen denní limit ${LIMITS.dailyInitialReplies} úvodních odpovědí.`, "err");
+        return;
+      }
+
+      const already = state.threads.find(
+        (t) => t.encounter_id === encounterId && t.respondent_id === state.currentUserId
+      );
+      if (already) {
+        showBanner("Na tento vzkaz už máš rozpracované vlákno.", "err");
+        return;
+      }
+
+      let threadId = "thr-" + Date.now();
+      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
+        try {
+          const res = await apiRequest(`/api/encounters/${encounterId}/replies`, {
+            method: "POST",
+            body: JSON.stringify({ body })
+          });
+          if (res.thread && res.thread.id) threadId = res.thread.id;
+        } catch (err) {
+          showBanner(err.message, "err");
+          return;
+        }
+      }
+
+      state.threads.unshift({
+        id: threadId,
+        encounter_id: encounterId,
+        author_id: enc.author_id,
+        respondent_id: state.currentUserId,
+        status: "pending_first_reply",
+        messages: [
+          {
+            id: "msg-" + Date.now(),
+            sender_id: state.currentUserId,
+            body,
+            created_at: new Date().toISOString()
+          }
+        ]
+      });
+
+      usage.initialReplies += 1;
+      persistState();
+      showBanner("Úvodní zpráva odeslána. Stav vlákna: pending_first_reply.");
+      showScreen("threads");
+    }
+
+    async function handleThreadMessage(threadId) {
+      const input = document.getElementById("msg-input-" + threadId);
+      const body = (input ? input.value : "").trim();
+      if (!body) {
+        showBanner("Zpráva nesmí být prázdná.", "err");
+        return;
+      }
+
+      const thread = state.threads.find((t) => t.id === threadId);
+      if (!thread) return;
+
+      const isAuthor = thread.author_id === state.currentUserId;
+      const isRespondent = thread.respondent_id === state.currentUserId;
+      if (!isAuthor && !isRespondent) {
+        showBanner("Nemáš oprávnění psát do této konverzace.", "err");
+        return;
+      }
+
+      if (thread.status === "blocked" || thread.status === "closed") {
+        showBanner("Tato konverzace je uzavřená nebo zablokovaná.", "err");
+        return;
+      }
+
+      if (thread.status === "pending_first_reply" && !isAuthor) {
+        showBanner("Čeká se na odpověď autora vzkazu. Další zprávu můžeš poslat po odemčení.", "err");
+        return;
+      }
+
+      const usage = getTodayUsage();
+      if (thread.status === "unlocked" && usage.unlockedMessages >= LIMITS.dailyUnlockedMessages) {
+        showBanner(`Dosažen denní limit ${LIMITS.dailyUnlockedMessages} zpráv v otevřených konverzacích.`, "err");
+        return;
+      }
+
+      if (state.apiBaseUrl && state.apiBaseUrl.trim()) {
+        try {
+          await apiRequest(`/api/threads/${threadId}/messages`, {
+            method: "POST",
+            body: JSON.stringify({ body })
+          });
+        } catch (err) {
+          showBanner(err.message, "err");
+          return;
+        }
+      }
+
+      thread.messages.push({
+        id: "msg-" + Date.now(),
+        sender_id: state.currentUserId,
+        body,
+        created_at: new Date().toISOString()
+      });
+
+      if (thread.status === "pending_first_reply" && isAuthor) {
+        thread.status = "unlocked";
+        showBanner("Odpověděl jsi — konverzace je nyní odemčena (unlocked).");
+      } else if (thread.status === "unlocked") {
+        usage.unlockedMessages += 1;
+        showBanner("Zpráva odeslána.");
+      }
+
+      persistState();
+      renderThreads();
+      updateHeaderBadges();
+    }
+
+    function renderThreads() {
+      updateHeaderBadges();
+      const myThreads = state.threads.filter(
+        (t) => t.author_id === state.currentUserId || t.respondent_id === state.currentUserId
+      );
+      const container = document.getElementById("threadsList");
+
+      if (!myThreads.length) {
+        container.innerHTML = `<div class="card"><p class="subtitle">Zatím nemáš žádnou konverzaci.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = myThreads
+        .map((t) => {
+          const enc = state.encounters.find((e) => e.id === t.encounter_id);
+          const isAuthor = t.author_id === state.currentUserId;
+          const canSend =
+            t.status !== "blocked" &&
+            t.status !== "closed" &&
+            (t.status === "unlocked" || (t.status === "pending_first_reply" && isAuthor));
+
+          const msgsHtml = (t.messages || [])
+            .map(
+              (m) => `
+              <div class="msg ${m.sender_id === state.currentUserId ? "me" : ""}">
+                <div class="msg-head">${m.sender_id === t.author_id ? "Autor vzkazu" : "Reagující"} · ${escapeHtml(String(m.created_at || "").slice(11, 16))}</div>
+                <div>${escapeHtml(m.body)}</div>
+              </div>
+            `
+            )
+            .join("");
+
+          return `
+            <div class="card">
+              <div class="encounter-meta">
+                <strong>${enc ? escapeHtml(enc.city + " — " + enc.location_label) : "Vlákno"}</strong>
+                <span class="badge ${t.status === "unlocked" ? "unlocked" : "pending"}">${escapeHtml(t.status)}</span>
+              </div>
+              <div class="thread-box">
+                ${msgsHtml}
+                ${
+                  canSend
+                    ? `
+                      <label for="msg-input-${t.id}">${t.status === "pending_first_reply" && isAuthor ? "Odpověz a odemkni konverzaci" : "Nová zpráva"}</label>
+                      <input id="msg-input-${t.id}" type="text" placeholder="Napiš zprávu…" />
+                      <button type="button" class="small" onclick="handleThreadMessage('${t.id}')">Odeslat</button>
+                    `
+                    : `<p class="subtitle">Čeká se na reakci autora vzkazu, než se vlákno odemkne.</p>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderProfile() {
+      updateHeaderBadges();
+      document.getElementById("apiUrlInput").value = state.apiBaseUrl || "";
+      document.getElementById("userIdInput").value = state.currentUserId || "user-1";
+
+      const mine = state.encounters.filter((e) => e.author_id === state.currentUserId);
+      const el = document.getElementById("myEncountersList");
+      if (!mine.length) {
+        el.innerHTML = `<p class="subtitle">Zatím nemáš žádné zveřejněné vzkazy.</p>`;
+        return;
+      }
+      el.innerHTML
